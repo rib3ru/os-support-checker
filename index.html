@@ -99,23 +99,6 @@
       gap: 8px;
     }
 
-    .os-banner {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      background: #f1f5f9;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 14px;
-      margin-bottom: 14px;
-      font-size: 0.86rem;
-    }
-    .os-banner strong {
-      color: var(--primary);
-    }
-
     .search-box {
       width: 100%;
       padding: 12px 14px;
@@ -400,7 +383,6 @@
   <!-- 1. 端末診断セクション -->
   <section class="card">
     <h2>1. お使いのスマホを診断する</h2>
-    <div id="latestOsBanner" class="os-banner"></div>
 
     <input
       type="text"
@@ -543,21 +525,61 @@
     }
   };
 
+  // 同一セッション（タブ・戻り・再読み込み）内のみ保持し、新規ページ起動時はリセットするキー
+  const SESSION_KEYS = {
+    query: "os_diag_session_query_v1",
+    selected: "os_diag_session_selected_v1"
+  };
+
+  function saveSessionState(queryVal, selectedName) {
+    try {
+      if (typeof queryVal === "string") {
+        sessionStorage.setItem(SESSION_KEYS.query, queryVal);
+      }
+      if (selectedName !== undefined) {
+        if (selectedName) {
+          sessionStorage.setItem(SESSION_KEYS.selected, selectedName);
+        } else {
+          sessionStorage.removeItem(SESSION_KEYS.selected);
+        }
+      }
+    } catch (e) {
+      // ストレージ利用不可環境は無視
+    }
+  }
+
+  function restoreSessionState() {
+    try {
+      const savedQuery = sessionStorage.getItem(SESSION_KEYS.query) || "";
+      const savedSelected = sessionStorage.getItem(SESSION_KEYS.selected) || "";
+      const input = document.getElementById("modelSearch");
+
+      if (savedQuery) {
+        input.value = savedQuery;
+        renderSearchList(savedQuery, { persist: false });
+      } else {
+        input.value = "";
+        document.getElementById("searchResults").innerHTML = "";
+      }
+
+      if (savedSelected && DEVICE_DB.some(item => item.name === savedSelected)) {
+        showDiagnosis(savedSelected, { persist: false });
+      } else {
+        const panel = document.getElementById("diagnosticResult");
+        panel.style.display = "none";
+        panel.innerHTML = "";
+      }
+    } catch (e) {
+      // ストレージ利用不可環境は無視
+    }
+  }
+
   function renderLatestOsInfo() {
     const androidBadge = document.getElementById("latestAndroidBadge");
     const iosBadge = document.getElementById("latestIosBadge");
-    const banner = document.getElementById("latestOsBanner");
 
     androidBadge.textContent = `最新Android：${LATEST_OS.android.version}（${LATEST_OS.android.releaseDate}）`;
     iosBadge.textContent = `最新iOS：${LATEST_OS.ios.version}（${LATEST_OS.ios.releaseDate}）`;
-
-    banner.innerHTML = `
-      <span>
-        最新スマホOS：<strong>${LATEST_OS.android.version}</strong>（API ${LATEST_OS.android.apiLevel}） ／
-        <strong>${LATEST_OS.ios.version}</strong>（${LATEST_OS.ios.releaseDate}）
-      </span>
-      <span style="color:var(--muted); font-size:0.8rem;">※スマートフォン専用・機種により配信時期は異なります</span>
-    `;
   }
 
   const DEVICE_DB = [
@@ -641,9 +663,15 @@
     return `<span class="badge badge-red">赤：サポート終了</span>`;
   }
 
-  function renderSearchList(query) {
+  function renderSearchList(query, opts = { persist: true }) {
     const container = document.getElementById("searchResults");
+    const rawQuery = query;
     const q = normalizeStr(query.trim());
+
+    if (opts.persist) {
+      saveSessionState(rawQuery);
+    }
+
     if (!q) {
       container.innerHTML = "";
       return;
@@ -672,17 +700,22 @@
   function quickSearch(term) {
     const input = document.getElementById("modelSearch");
     input.value = term;
-    renderSearchList(term);
+    renderSearchList(term, { persist: true });
     const normTerm = normalizeStr(term);
     const exact = DEVICE_DB.find(d =>
       normalizeStr(d.name).includes(normTerm) || (d.aliases || []).some(a => normalizeStr(a).includes(normTerm))
     );
-    if (exact) showDiagnosis(exact.name);
+    if (exact) showDiagnosis(exact.name, { persist: true });
   }
 
-  function showDiagnosis(name) {
+  function showDiagnosis(name, opts = { persist: true }) {
     const d = DEVICE_DB.find(item => item.name === name);
     if (!d) return;
+
+    if (opts.persist) {
+      saveSessionState(undefined, d.name);
+    }
+
     const panel = document.getElementById("diagnosticResult");
     panel.style.display = "block";
     panel.className = `result-panel result-${d.status}`;
@@ -797,12 +830,17 @@
   }
 
   document.getElementById("modelSearch").addEventListener("input", (e) => {
-    renderSearchList(e.target.value);
+    renderSearchList(e.target.value, { persist: true });
+  });
+
+  window.addEventListener("pageshow", () => {
+    restoreSessionState();
   });
 
   renderLatestOsInfo();
   renderRankingTable();
   renderMakerAvgTable();
+  restoreSessionState();
 </script>
 
 </body>

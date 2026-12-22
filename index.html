@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>スマホOS・セキュリティ更新サポート診断＆買い替えコスパ参考</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-light: #eff6ff;
+      --green-bg: #ecfdf5;
+      --green-border: #10b981;
+      --green-text: #065f46;
+      --yellow-bg: #fffbeb;
+      --yellow-border: #f59e0b;
+      --yellow-text: #92400e;
+      --red-bg: #fef2f2;
+      --red-border: #ef4444;
+      --red-text: #991b1b;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      color: #fff;
+      padding: 24px 16px;
+      text-align: center;
+    }
+    header h1 {
+      margin: 0 0 8px;
+      font-size: 1.35rem;
+    }
+    header p {
+      margin: 0;
+      font-size: 0.88rem;
+      color: #cbd5e1;
+    }
+    .latest-os-pills {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .latest-os-pill {
+      display: inline-block;
+      background: rgba(16, 185, 129, 0.18);
+      border: 1px solid rgba(52, 211, 153, 0.55);
+      color: #a7f3d0;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+    .latest-ios-pill {
+      display: inline-block;
+      background: rgba(59, 130, 246, 0.22);
+      border: 1px solid rgba(147, 197, 253, 0.6);
+      color: #bfdbfe;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    main {
+      max-width: 840px;
+      margin: 0 auto;
+      padding: 20px 14px 60px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    h2 {
+      margin: 0 0 12px;
+      font-size: 1.12rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .os-banner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      font-size: 0.86rem;
+    }
+    .os-banner strong {
+      color: var(--primary);
+    }
+
+    .ua-box {
+      background: var(--primary-light);
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.88rem;
+      margin-bottom: 14px;
+    }
+
+    .search-box {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 1rem;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .search-box:focus {
+      border-color: var(--primary);
+    }
+
+    .quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .chip {
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      color: #334155;
+    }
+    .chip:hover {
+      background: #e2e8f0;
+    }
+
+    .search-results {
+      margin-top: 12px;
+      display: grid;
+      gap: 8px;
+    }
+    .model-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+      background: #fff;
+      transition: transform 0.1s, border-color 0.15s;
+    }
+    .model-item:hover {
+      border-color: var(--primary);
+      transform: translateY(-1px);
+    }
+    .model-meta {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge-green { background: var(--green-bg); color: var(--green-text); border: 1px solid var(--green-border); }
+    .badge-yellow { background: var(--yellow-bg); color: var(--yellow-text); border: 1px solid var(--yellow-border); }
+    .badge-red { background: var(--red-bg); color: var(--red-text); border: 1px solid var(--red-border); }
+
+    /* 診断結果カード */
+    .result-panel {
+      display: none;
+      border-radius: 12px;
+      padding: 18px;
+      margin-top: 16px;
+      border-width: 2px;
+      border-style: solid;
+    }
+    .result-green { background: var(--green-bg); border-color: var(--green-border); color: var(--green-text); }
+    .result-yellow { background: var(--yellow-bg); border-color: var(--yellow-border); color: var(--yellow-text); }
+    .result-red { background: var(--red-bg); border-color: var(--red-border); color: var(--red-text); }
+
+    .result-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin: 0 0 8px;
+    }
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin: 12px 0;
+      background: rgba(255, 255, 255, 0.75);
+      padding: 12px;
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 0.88rem;
+    }
+    .cta-jump {
+      display: inline-block;
+      margin-top: 10px;
+      background: #0f172a;
+      color: #fff;
+      text-decoration: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    /* アコーディオン（メーカー別確認手順） */
+    details.guide-acc {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 8px;
+      overflow: hidden;
+    }
+    details.guide-acc summary {
+      padding: 12px 14px;
+      font-weight: 700;
+      cursor: pointer;
+      background: #f8fafc;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    details.guide-acc summary::-webkit-details-marker { display: none; }
+    details.guide-acc[open] summary {
+      border-bottom: 1px solid var(--border);
+      background: var(--primary-light);
+    }
+    .guide-body {
+      padding: 12px 14px;
+      font-size: 0.9rem;
+      background: #fff;
+    }
+
+    /* ランキングセクション */
+    .ranking-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .tab-group {
+      display: flex;
+      gap: 6px;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 10px;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      color: var(--muted);
+    }
+    .tab-btn.active-best {
+      background: var(--primary);
+      color: #fff;
+    }
+    .tab-btn.active-worst {
+      background: #dc2626;
+      color: #fff;
+    }
+
+    .budget-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .filter-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .filter-btn.active {
+      background: #0f172a;
+      color: #fff;
+      border-color: #0f172a;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      min-width: 580px;
+    }
+    .maker-table {
+      min-width: 640px;
+    }
+    th, td {
+      padding: 11px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #f8fafc;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.8rem;
+    }
+    .rank-num {
+      display: inline-block;
+      min-width: 26px;
+      text-align: center;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: #e2e8f0;
+    }
+    .rank-1 { background: #fef08a; color: #854d0e; }
+    .rank-2 { background: #e2e8f0; color: #334155; }
+    .rank-3 { background: #fed7aa; color: #9a3412; }
+    .rank-worst { background: #fee2e2; color: #991b1b; }
+
+    .unit-price {
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+    .unit-best { color: #059669; }
+    .unit-worst { color: #dc2626; }
+    .avg-strong { color: #059669; font-weight: 800; }
+    .avg-mid { color: #2563eb; font-weight: 700; }
+    .avg-low { color: #64748b; font-weight: 700; }
+
+    .tag-fold {
+      display: inline-block;
+      font-size: 0.72rem;
+      background: #f3e8ff;
+      color: #6b21a8;
+      padding: 1px 6px;
+      border-radius: 4px;
+      margin-left: 4px;
+      font-weight: 700;
+    }
+    .model-list-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .notes {
+      margin-top: 14px;
+      padding: 12px;
+      background: #f8fafc;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .notes ul {
+      margin: 4px 0 0;
+      padding-left: 18px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>スマホOS・セキュリティ更新サポート診断</h1>
+  <p>スマートフォン専用｜使える期限の診断と現行スマホのOSアップデート単価コスパ参考</p>
+  <div class="latest-os-pills">
+    <span id="latestAndroidBadge" class="latest-os-pill"></span>
+    <span id="latestIosBadge" class="latest-ios-pill"></span>
+  </div>
+</header>
+
+<main>
+  <!-- 1. 端末診断セクション -->
+  <section class="card">
+    <h2>1. お使いのスマホを診断する</h2>
+    <div id="latestOsBanner" class="os-banner"></div>
+    <div id="uaDetectBox" class="ua-box">スマホ情報を自動判定中...</div>
+
+    <input
+      type="text"
+      id="modelSearch"
+      class="search-box"
+      placeholder="スマホの機種名を入力して検索（例：iPhone 13, Galaxy S22, Galaxy Z Flip4, s26ultra）"
+    />
+    <div class="quick-chips">
+      <span class="chip" onclick="quickSearch('iPhone 12')">iPhone 12</span>
+      <span class="chip" onclick="quickSearch('iPhone 15')">iPhone 15</span>
+      <span class="chip" onclick="quickSearch('Galaxy S22')">Galaxy S22</span>
+      <span class="chip" onclick="quickSearch('Galaxy Z Flip4')">Galaxy Z Flip4</span>
+      <span class="chip" onclick="quickSearch('s26ultra')">s26ultra</span>
+      <span class="chip" onclick="quickSearch('Pixel 7a')">Pixel 7a</span>
+      <span class="chip" onclick="quickSearch('AQUOS sense7')">AQUOS sense7</span>
+    </div>
+
+    <div id="searchResults" class="search-results"></div>
+    <div id="diagnosticResult" class="result-panel"></div>
+  </section>
+
+  <!-- 2. メーカー別・機種名とOSバージョンの確認手順 -->
+  <section class="card">
+    <h2>2. 自分のスマホの機種名・OSバージョンが分からない場合</h2>
+    <details class="guide-acc">
+      <summary>iPhone（iOS）の確認手順 <span>＋</span></summary>
+      <div class="guide-body">
+        「設定」アプリ ＞「一般」＞「情報」を開くと、上から順に<strong>「iOSバージョン」</strong>と<strong>「機種名」</strong>が表示されます。
+      </div>
+    </details>
+    <details class="guide-acc">
+      <summary>Galaxy（Samsung）の確認手順 <span>＋</span></summary>
+      <div class="guide-body">
+        「設定」＞ 一番下の「端末情報」を開くと上部に<strong>製品名（Galaxy ○○）</strong>が表示され、「ソフトウェア情報」をタップすると<strong>Androidバージョン / One UIバージョン</strong>が確認できます。
+      </div>
+    </details>
+    <details class="guide-acc">
+      <summary>Google Pixel / AQUOS / Xperia / arrows の確認手順 <span>＋</span></summary>
+      <div class="guide-body">
+        「設定」＞ 一番下の「デバイス情報（または端末情報）」を開くと<strong>デバイス名（機種名）</strong>が表示され、「Androidバージョン」の項目から現在のOSバージョンを確認できます。
+      </div>
+    </details>
+    <details class="guide-acc">
+      <summary>Xiaomi（REDMI / POCO）/ OPPO / Motorola の確認手順 <span>＋</span></summary>
+      <div class="guide-body">
+        「設定」＞ 一番上の「デバイス情報（または端末情報）」を開くと、<strong>デバイス名・モデル名</strong>および<strong>Androidバージョン</strong>が一覧で表示されます。
+      </div>
+    </details>
+  </section>
+
+  <!-- 3. 現行機種の参考：ベスト＆ワースト TOP10 -->
+  <section class="card" id="rankingSection">
+    <div class="ranking-header">
+      <h2 style="margin:0;">3. 現行スマホの参考：OSアップデート単価 TOP10</h2>
+      <div class="tab-group">
+        <button id="tabBest" class="tab-btn active-best" onclick="switchRankingTab('best')">コスパ BEST 10</button>
+        <button id="tabWorst" class="tab-btn" onclick="switchRankingTab('worst')">単価高め WORST 10</button>
+      </div>
+    </div>
+
+    <p id="rankingDesc" style="font-size:0.86rem; color:var(--muted); margin:0 0 12px;">
+      メーカー公式価格をOSアップデート回数（保証または最新実績）で割った「1回あたりのコスト」が安い順です。
+    </p>
+
+    <div id="budgetFilterGroup" class="budget-filters">
+      <button class="filter-btn active" onclick="filterBudget('all', this)">すべて表示</button>
+      <button class="filter-btn" onclick="filterBudget('under50', this)">5万円以下</button>
+      <button class="filter-btn" onclick="filterBudget('under100', this)">10万円以下</button>
+      <button class="filter-btn" onclick="filterBudget('over100', this)">10万円超</button>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:72px;">順位</th>
+            <th>機種名</th>
+            <th>メーカー</th>
+            <th>公式価格(最小容量)</th>
+            <th>OS更新(保証/実績)</th>
+            <th>1回(1年)あたり</th>
+          </tr>
+        </thead>
+        <tbody id="rankingBody"></tbody>
+      </table>
+    </div>
+
+    <div class="notes">
+      <strong>算出基準と注釈（現行・公式在庫ありのスマートフォン限定／タブレット対象外）</strong>
+      <ul>
+        <li>すべて<strong>おサイフケータイ（FeliCa）対応</strong>かつメーカー公式オンラインストア販売中の現行スマートフォンを対象とし、最小容量モデルの税込公式価格で算出しています。</li>
+        <li>最低保証表記または回数非公表のメーカーは、直近世代の更新実績に基づき補正しています（Apple：<strong>7回実績</strong>／OPPO Reno A系：<strong>2回実績</strong>／OPPO Find X系：<strong>4回実績</strong>／Xiaomiフラッグシップ：<strong>5回実績</strong>）。</li>
+        <li>ワースト側は高価格な折りたたみスマホや超高耐久・国産フラッグシップ機が中心であり、カメラや独自機能などハードウェア価値は計算に含めていません。</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 4. メーカー別：平均OSアップデート期間 比較表 -->
+  <section class="card" id="makerAvgSection">
+    <h2>4. メーカー別：現行スマホの平均OSアップデート期間</h2>
+    <p style="font-size:0.86rem; color:var(--muted); margin:0 0 12px;">
+      おサイフケータイ対応・国内公式販売中の現行スマートフォンをメーカーごとに集計した平均OS更新期間（保証値または最新実績ベース）です。
+    </p>
+
+    <div class="table-wrap">
+      <table class="maker-table">
+        <thead>
+          <tr>
+            <th style="width:68px;">順位</th>
+            <th>メーカー</th>
+            <th>平均OS更新期間</th>
+            <th>集計対象の現行スマホと各回数（年数）</th>
+          </tr>
+        </thead>
+        <tbody id="makerAvgBody"></tbody>
+      </table>
+    </div>
+
+    <div class="notes">
+      <strong>集計メモ</strong>
+      <ul>
+        <li>Google・Apple・Samsung（約6.8〜7.0年/世代）が頭一つ抜けており、シリーズを問わず長期アップデートが期待できます。</li>
+        <li>Motorola・OPPO・SHARP などはラインナップによって更新回数が異なるため、平均値だけでなく機種ごとの保証回数もあわせてご確認ください。</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<script>
+  // 現在配信中の最新スマホOS情報（Android / iOS）
+  const LATEST_OS = {
+    android: {
+      version: "Android 17",
+      majorNumber: 17,
+      apiLevel: 37,
+      releaseDate: "2026年6月16日配信"
+    },
+    ios: {
+      version: "iOS 27.3.1",
+      majorVersion: "iOS 27",
+      majorNumber: 27,
+      releaseDate: "2026年12月21日配信"
+    }
+  };
+
+  function renderLatestOsInfo() {
+    const androidBadge = document.getElementById("latestAndroidBadge");
+    const iosBadge = document.getElementById("latestIosBadge");
+    const banner = document.getElementById("latestOsBanner");
+
+    androidBadge.textContent = `最新Android：${LATEST_OS.android.version}（${LATEST_OS.android.releaseDate}）`;
+    iosBadge.textContent = `最新iOS：${LATEST_OS.ios.version}（${LATEST_OS.ios.releaseDate}）`;
+
+    banner.innerHTML = `
+      <span>
+        最新スマホOS：<strong>${LATEST_OS.android.version}</strong>（API ${LATEST_OS.android.apiLevel}） ／
+        <strong>${LATEST_OS.ios.version}</strong>（${LATEST_OS.ios.releaseDate}）
+      </span>
+      <span style="color:var(--muted); font-size:0.8rem;">※スマートフォン専用・機種により配信時期は異なります</span>
+    `;
+  }
+
+  const DEVICE_DB = [
+    { name: "iPhone 17 / 17e / 17 Pro", aliases: ["iphone17", "17e", "17pro"], maker: "Apple", release: "2025〜2026年", initialOS: "iOS 26", osEnd: "2032年頃予定", secEnd: "2033年以降予定", status: "green", note: "最新のサポート対象機種です。今後も長期間安心して利用できます。" },
+    { name: "iPhone 15 / 15 Plus / 15 Pro", aliases: ["iphone15", "15plus", "15pro"], maker: "Apple", release: "2023年9月", initialOS: "iOS 17", osEnd: "2030年頃予定", secEnd: "2031年以降予定", status: "green", note: "OS・セキュリティともに十分なサポート期間が残っています。" },
+    { name: "iPhone 13 / 13 mini", aliases: ["iphone13", "13mini"], maker: "Apple", release: "2021年9月", initialOS: "iOS 15", osEnd: "2028年頃予定", secEnd: "2029年以降予定", status: "green", note: "まだ最新iOSのアップデート対象に含まれています。" },
+    { name: "iPhone 12 / 12 mini", aliases: ["iphone12", "12mini"], maker: "Apple", release: "2020年10月", initialOS: "iOS 14", osEnd: "2027年頃目安", secEnd: "2028年頃目安", status: "yellow", note: "発売から6年が経過し、最新OSサポート終了が近づいています。買い替え検討時期です。" },
+    { name: "iPhone 11 / SE (第2世代)", aliases: ["iphone11", "se2", "iphonese2"], maker: "Apple", release: "2019〜2020年", initialOS: "iOS 13", osEnd: "2026年（iOS 27が最終目安）", secEnd: "2027年頃目安", status: "yellow", note: "メジャーOS更新の最終盤です。来年にかけて対応外アプリが増える可能性があります。" },
+    { name: "iPhone XS / XR / X / 8以前", aliases: ["iphonexs", "iphonexr", "iphonex", "iphone8"], maker: "Apple", release: "2017〜2018年以前", initialOS: "iOS 11〜12", osEnd: "終了済み", secEnd: "終了済み", status: "red", note: "OS・セキュリティ更新ともに終了しています。決済やネットバンキング利用はリスクが高いため早めの買い替えを推奨します。" },
+
+    { name: "Galaxy S26 / S26+ / S26 Ultra", aliases: ["galaxys26", "s26", "s26ultra", "s26plus"], maker: "Samsung", release: "2026年3月", initialOS: "Android 16", osEnd: "最大7世代（Android 23まで）", secEnd: "2033年3月頃", status: "green", note: "発売後7回のOSアップグレードと7年間のセキュリティ更新が保証されています。" },
+    { name: "Galaxy Z Flip8 / Z Fold8 / Z Fold8 Ultra", aliases: ["zflip8", "zfold8", "zfold8ultra", "flip8", "fold8"], maker: "Samsung", release: "2026年8月", initialOS: "Android 17", osEnd: "最大7世代（Android 24まで）", secEnd: "2033年8月頃", status: "green", note: "発売後7回のOSアップグレードと7年間のセキュリティ更新が保証されています。" },
+    { name: "Galaxy A57 5G", aliases: ["galaxya57", "a57"], maker: "Samsung", release: "2026年4月", initialOS: "Android 16", osEnd: "最大6世代（Android 22まで）", secEnd: "2032年4月頃", status: "green", note: "ミドルレンジながら最大6世代のOSアップグレードに対応しています。" },
+    { name: "Galaxy S24 / S24 Ultra", aliases: ["galaxys24", "s24", "s24ultra"], maker: "Samsung", release: "2024年4月", initialOS: "Android 14", osEnd: "最大7世代（Android 21まで）", secEnd: "2031年4月頃", status: "green", note: "最大7世代OSアップグレード対象のため、まだまだ長く使えます。" },
+    { name: "Galaxy Z Flip4 / Z Fold4", aliases: ["zflip4", "zfold4", "flip4", "fold4", "galaxyzflip4", "galaxyzfold4"], maker: "Samsung", release: "2022年9月", initialOS: "Android 12", osEnd: "Android 16で終了", secEnd: "2027年9月頃まで", status: "yellow", note: "OSメジャー更新（4世代分）は完了し、セキュリティ更新のみ継続中の段階です。" },
+    { name: "Galaxy S22 / S22 Ultra", aliases: ["galaxys22", "s22", "s22ultra"], maker: "Samsung", release: "2022年4月", initialOS: "Android 12", osEnd: "Android 16で終了", secEnd: "2027年春頃まで", status: "yellow", note: "メジャーOS更新（4世代分）は完了し、セキュリティ更新のみ継続中の段階です。" },
+    { name: "Galaxy S21 / S20 / A52 5G以前", aliases: ["galaxys21", "s21", "s20", "a52"], maker: "Samsung", release: "2020〜2021年", initialOS: "Android 10〜11", osEnd: "終了済み", secEnd: "終了済み", status: "red", note: "公式のOS・セキュリティサポートが終了しています。早めの買い替えをおすすめします。" },
+
+    { name: "Google Pixel 10a / Pixel 11 / Pixel 11 Pro Fold", aliases: ["pixel10a", "pixel11", "pixel11profold", "10a", "11"], maker: "Google", release: "2026年", initialOS: "Android 16 / 17", osEnd: "発売から7年間", secEnd: "2033年まで", status: "green", note: "7年間のOS・セキュリティアップデート保証対象です。" },
+    { name: "Google Pixel 7a / 7 / 7 Pro", aliases: ["pixel7a", "pixel7", "pixel7pro", "7a"], maker: "Google", release: "2022〜2023年", initialOS: "Android 13", osEnd: "2026年春で終了", secEnd: "2027〜2028年春まで", status: "yellow", note: "OSバージョンアップは終了し、セキュリティパッチのみ提供中の期間です。" },
+    { name: "Google Pixel 6a / 6 / 5以前", aliases: ["pixel6a", "pixel6", "pixel5", "6a"], maker: "Go

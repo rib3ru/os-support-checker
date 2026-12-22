@@ -648,9 +648,11 @@
       .replace(/[\s\-_\/()・+.]/g, "");
   }
 
-  function detectUA() {
+  async function detectUA() {
     const ua = navigator.userAgent;
     const box = document.getElementById("uaDetectBox");
+
+    // 1. iPhone / iPod の場合（iOS Safari等は従来UAから取得）
     if (/iPhone|iPod/.test(ua)) {
       const m = ua.match(/OS (\d+)[._](\d+)/);
       const major = m ? parseInt(m[1], 10) : null;
@@ -664,23 +666,63 @@
         }
       }
       box.innerHTML = `<strong>自動判定：</strong>iPhone（検出OS：${ver}${diffNote}）をお使いです。下の検索欄に「iPhone 13」などの機種名を入力して診断してください。`;
-    } else if (/Android/.test(ua) && /Mobile/.test(ua)) {
-      const m = ua.match(/Android (\d+(?:\.\d+)?)/);
-      const major = m ? parseInt(m[1], 10) : null;
-      const ver = m ? `Android ${m[1]}` : "Android";
-      let diffNote = "";
-      if (major !== null) {
-        if (major >= LATEST_OS.android.majorNumber) {
-          diffNote = `（最新 ${LATEST_OS.android.version} に到達済みです）`;
-        } else {
-          const lag = LATEST_OS.android.majorNumber - major;
-          diffNote = `（最新 ${LATEST_OS.android.version} とは ${lag} 世代差があります）`;
+      return;
+    }
+
+    // 2. Androidスマホの場合（Client Hints APIで実バージョンを取得）
+    if (/Android/.test(ua) && /Mobile/.test(ua)) {
+      let androidMajor = null;
+      let androidVerText = null;
+      let isReducedUA = false;
+
+      if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) {
+        try {
+          const uaData = await navigator.userAgentData.getHighEntropyValues(["platformVersion"]);
+          if (uaData.platformVersion) {
+            const pvMajor = parseInt(uaData.platformVersion.split(".")[0], 10);
+            if (!isNaN(pvMajor) && pvMajor > 0) {
+              androidMajor = pvMajor;
+              androidVerText = `Android ${pvMajor}`;
+            }
+          }
+        } catch (e) {
+          // 取得できなかった場合は下のフォールバックへ
         }
       }
-      box.innerHTML = `<strong>自動判定：</strong>Androidスマホ（検出OS：${ver}${diffNote}）をお使いです。下の検索欄に機種名を入力して診断してください。`;
-    } else {
-      box.innerHTML = `<strong>自動判定：</strong>スマホ以外の端末からのアクセスです（本ツールはスマートフォン専用）。調べたいスマホの機種名を下に入力してください。`;
+
+      // Client Hintsが使えないブラウザ（Firefox等）または取得失敗時のフォールバック
+      if (androidMajor === null) {
+        const m = ua.match(/Android (\d+(?:\.\d+)?)/);
+        if (m) {
+          const parsed = parseInt(m[1], 10);
+          if (parsed === 10 && /;\s*K\)/.test(ua)) {
+            isReducedUA = true; // 固定化されたUA（実バージョン非公開）
+          } else {
+            androidMajor = parsed;
+            androidVerText = `Android ${m[1]}`;
+          }
+        }
+      }
+
+      if (isReducedUA) {
+        box.innerHTML = `<strong>自動判定：</strong>Androidスマホをお使いです（ブラウザのプライバシー保護によりOSバージョンは非公開）。「設定」＞「端末情報」でOSを確認のうえ、下の検索欄に機種名を入力してください。`;
+      } else if (androidMajor !== null) {
+        let diffNote = "";
+        if (androidMajor >= LATEST_OS.android.majorNumber) {
+          diffNote = `（最新 ${LATEST_OS.android.version} に到達済みです）`;
+        } else {
+          const lag = LATEST_OS.android.majorNumber - androidMajor;
+          diffNote = `（最新 ${LATEST_OS.android.version} とは ${lag} 世代差があります）`;
+        }
+        box.innerHTML = `<strong>自動判定：</strong>Androidスマホ（検出OS：${androidVerText}${diffNote}）をお使いです。下の検索欄に機種名を入力して診断してください。`;
+      } else {
+        box.innerHTML = `<strong>自動判定：</strong>Androidスマホをお使いです（OSバージョン取得不可）。下の検索欄に機種名を入力して診断してください。`;
+      }
+      return;
     }
+
+    // 3. スマホ以外（PC・タブレット）
+    box.innerHTML = `<strong>自動判定：</strong>スマホ以外の端末からのアクセスです（本ツールはスマートフォン専用）。調べたいスマホの機種名を下に入力してください。`;
   }
 
   function statusBadge(status) {

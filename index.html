@@ -688,12 +688,12 @@
       return;
     }
     container.innerHTML = hits.map(d => `
-      <div class="model-item" onclick="showDiagnosis('\${d.name}')">
+      <div class="model-item" onclick="showDiagnosis('${d.name}')">
         <div>
-          <strong>\${d.name}</strong>
-          <div class="model-meta">${d.maker} /${d.release}発売</div>
+          <strong>${d.name}</strong>
+          <div class="model-meta">${d.maker} / ${d.release}発売</div>
         </div>
-        \${statusBadge(d.status)}
+        ${statusBadge(d.status)}
       </div>
     `).join("");
   }
@@ -719,13 +719,126 @@
 
     const panel = document.getElementById("diagnosticResult");
     panel.style.display = "block";
-    panel.className = `result-panel result-\${d.status}`;
+    panel.className = `result-panel result-${d.status}`;
 
     let headline = "";
     let cta = "";
     if (d.status === "green") {
-      headline = `【緑判定】${d.name} は安心して使い続けられます`; } else if (d.status === "yellow") { headline = `【黄判定】${d.name} はOS更新が終了（または終了間近）です`;
+      headline = `【緑判定】${d.name} は安心して使い続けられます`;
+    } else if (d.status === "yellow") {
+      headline = `【黄判定】${d.name} はOS更新が終了（または終了間近）です`;
       cta = `<a href="#rankingSection" class="cta-jump" onclick="switchRankingTab('best')">▶ 長く使える現行コスパスマホ TOP10 を見る</a>`;
     } else {
-      headline = `【赤判定】\${d.name} はサポートが終了しています（買い替え推奨）`;
-      cta = `<a href="#rankingSection" class="cta-jump" onclick="switchRankingTab('best')">▶ 今買うならどれ？コスパ BEST 10
+      headline = `【赤判定】${d.name} はサポートが終了しています（買い替え推奨）`;
+      cta = `<a href="#rankingSection" class="cta-jump" onclick="switchRankingTab('best')">▶ 今買うならどれ？コスパ BEST 10 を確認する</a>`;
+    }
+
+    panel.innerHTML = `
+      <div class="result-title">${headline}</div>
+      <p style="margin:0 0 8px; font-size:0.92rem;">${d.note}</p>
+      <div class="result-grid">
+        <div><strong>現在のOS：</strong>${d.currentOS}</div>
+        <div><strong>発売時期：</strong>${d.release}</div>
+        <div><strong>初期OS：</strong>${d.initialOS}</div>
+        <div><strong>OSアップデート：</strong>${d.osEnd}</div>
+        <div><strong>セキュリティ更新：</strong>${d.secEnd}</div>
+      </div>
+      ${cta}
+    `;
+  }
+
+  let currentTab = "best";
+  let currentBudget = "all";
+
+  function switchRankingTab(tab) {
+    currentTab = tab;
+    const tabBest = document.getElementById("tabBest");
+    const tabWorst = document.getElementById("tabWorst");
+    const budgetGroup = document.getElementById("budgetFilterGroup");
+    const desc = document.getElementById("rankingDesc");
+
+    if (tab === "best") {
+      tabBest.className = "tab-btn active-best";
+      tabWorst.className = "tab-btn";
+      budgetGroup.style.display = "flex";
+      desc.textContent = "メーカー公式価格をOSアップデート回数（保証または最新実績）で割った「1回あたりのコスト」が安い順です。";
+    } else {
+      tabBest.className = "tab-btn";
+      tabWorst.className = "tab-btn active-worst";
+      budgetGroup.style.display = "none";
+      desc.textContent = "メーカー公式価格をOSアップデート回数で割った「1回あたりのコスト」が高い順（参考）です。";
+    }
+    renderRankingTable();
+  }
+
+  function filterBudget(budget, btn) {
+    currentBudget = budget;
+    document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    renderRankingTable();
+  }
+
+  function renderRankingTable() {
+    const tbody = document.getElementById("rankingBody");
+    if (currentTab === "best") {
+      const list = BEST_10.filter(item => {
+        if (currentBudget === "under50") return item.price <= 50000;
+        if (currentBudget === "under100") return item.price <= 100000;
+        if (currentBudget === "over100") return item.price > 100000;
+        return true;
+      });
+      tbody.innerHTML = list.map(item => `
+        <tr>
+          <td><span class="rank-num ${item.badge}">${item.rank}</span></td>
+          <td><strong>${item.name}</strong></td>
+          <td>${item.maker}</td>
+          <td>${item.price.toLocaleString()}円</td>
+          <td>${item.updates}</td>
+          <td class="unit-price unit-best">${item.unit}</td>
+        </tr>
+      `).join("");
+    } else {
+      tbody.innerHTML = WORST_10.map(item => `
+        <tr>
+          <td><span class="rank-num rank-worst">${item.rank}</span></td>
+          <td>
+            <strong>${item.name}</strong>
+            ${item.fold ? `<span class="tag-fold">折りたたみ</span>` : ""}
+          </td>
+          <td>${item.maker}</td>
+          <td>${item.price.toLocaleString()}円</td>
+          <td>${item.updates}</td>
+          <td class="unit-price unit-worst">${item.unit}</td>
+        </tr>
+      `).join("");
+    }
+  }
+
+  function renderMakerAvgTable() {
+    const tbody = document.getElementById("makerAvgBody");
+    tbody.innerHTML = MAKER_AVG_LIST.map(row => `
+      <tr>
+        <td><span class="rank-num">${row.rank}</span></td>
+        <td><strong>${row.maker}</strong></td>
+        <td><span class="${row.tier}">${row.avg}</span></td>
+        <td class="model-list-sub">${row.models}</td>
+      </tr>
+    `).join("");
+  }
+
+  document.getElementById("modelSearch").addEventListener("input", (e) => {
+    renderSearchList(e.target.value, { persist: true });
+  });
+
+  window.addEventListener("pageshow", () => {
+    restoreSessionState();
+  });
+
+  renderLatestOsInfo();
+  renderRankingTable();
+  renderMakerAvgTable();
+  restoreSessionState();
+</script>
+
+</body>
+</html>

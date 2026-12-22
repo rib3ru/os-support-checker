@@ -48,33 +48,6 @@
       font-size: 0.88rem;
       color: #cbd5e1;
     }
-    .latest-os-pills {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 8px;
-      margin-top: 12px;
-    }
-    .latest-os-pill {
-      display: inline-block;
-      background: rgba(16, 185, 129, 0.18);
-      border: 1px solid rgba(52, 211, 153, 0.55);
-      color: #a7f3d0;
-      font-size: 0.82rem;
-      font-weight: 700;
-      padding: 4px 12px;
-      border-radius: 999px;
-    }
-    .latest-ios-pill {
-      display: inline-block;
-      background: rgba(59, 130, 246, 0.22);
-      border: 1px solid rgba(147, 197, 253, 0.6);
-      color: #bfdbfe;
-      font-size: 0.82rem;
-      font-weight: 700;
-      padding: 4px 12px;
-      border-radius: 999px;
-    }
 
     main {
       max-width: 840px;
@@ -97,23 +70,6 @@
       display: flex;
       align-items: center;
       gap: 8px;
-    }
-
-    .os-banner {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      background: #f1f5f9;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 14px;
-      margin-bottom: 12px;
-      font-size: 0.86rem;
-    }
-    .os-banner strong {
-      color: var(--primary);
     }
 
     .ua-box {
@@ -326,14 +282,10 @@
       font-size: 0.88rem;
       min-width: 580px;
     }
-    .maker-table {
-      min-width: 640px;
-    }
     th, td {
       padding: 11px 10px;
       border-bottom: 1px solid var(--border);
       text-align: left;
-      vertical-align: top;
     }
     th {
       background: #f8fafc;
@@ -361,9 +313,6 @@
     }
     .unit-best { color: #059669; }
     .unit-worst { color: #dc2626; }
-    .avg-strong { color: #059669; font-weight: 800; }
-    .avg-mid { color: #2563eb; font-weight: 700; }
-    .avg-low { color: #64748b; font-weight: 700; }
 
     .tag-fold {
       display: inline-block;
@@ -374,10 +323,6 @@
       border-radius: 4px;
       margin-left: 4px;
       font-weight: 700;
-    }
-    .model-list-sub {
-      font-size: 0.8rem;
-      color: var(--muted);
     }
 
     .notes {
@@ -398,34 +343,29 @@
 
 <header>
   <h1>スマホOS・セキュリティ更新サポート診断</h1>
-  <p>スマートフォン専用｜使える期限の診断と現行スマホのOSアップデート単価コスパ参考</p>
-  <div class="latest-os-pills">
-    <span id="latestAndroidBadge" class="latest-os-pill"></span>
-    <span id="latestIosBadge" class="latest-ios-pill"></span>
-  </div>
+  <p>お使いの端末が安全に使える期限と、現行機種のOSアップデート単価コスパ参考</p>
 </header>
 
 <main>
   <!-- 1. 端末診断セクション -->
   <section class="card">
     <h2>1. お使いのスマホを診断する</h2>
-    <div id="latestOsBanner" class="os-banner"></div>
-    <div id="uaDetectBox" class="ua-box">スマホ情報を自動判定中...</div>
+    <div id="uaDetectBox" class="ua-box">端末情報を自動判定中...</div>
 
     <input
       type="text"
       id="modelSearch"
       class="search-box"
-      placeholder="スマホの機種名を入力して検索（例：iPhone 13, Galaxy S22, Galaxy Z Flip4, s26ultra）"
+      placeholder="機種名を入力して検索（例：iPhone 13, Galaxy S22, AQUOS sense7, Pixel 7a）"
     />
     <div class="quick-chips">
       <span class="chip" onclick="quickSearch('iPhone 12')">iPhone 12</span>
       <span class="chip" onclick="quickSearch('iPhone 15')">iPhone 15</span>
       <span class="chip" onclick="quickSearch('Galaxy S22')">Galaxy S22</span>
-      <span class="chip" onclick="quickSearch('Galaxy Z Flip4')">Galaxy Z Flip4</span>
-      <span class="chip" onclick="quickSearch('s26ultra')">s26ultra</span>
+      <span class="chip" onclick="quickSearch('Galaxy S24')">Galaxy S24</span>
       <span class="chip" onclick="quickSearch('Pixel 7a')">Pixel 7a</span>
       <span class="chip" onclick="quickSearch('AQUOS sense7')">AQUOS sense7</span>
+      <span class="chip" onclick="quickSearch('Xperia 10 V')">Xperia 10 V</span>
     </div>
 
     <div id="searchResults" class="search-results"></div>
@@ -434,7 +374,7 @@
 
   <!-- 2. メーカー別・機種名とOSバージョンの確認手順 -->
   <section class="card">
-    <h2>2. 自分のスマホの機種名・OSバージョンが分からない場合</h2>
+    <h2>2. 自分の機種名・OSバージョンが分からない場合</h2>
     <details class="guide-acc">
       <summary>iPhone（iOS）の確認手順 <span>＋</span></summary>
       <div class="guide-body">
@@ -464,7 +404,7 @@
   <!-- 3. 現行機種の参考：ベスト＆ワースト TOP10 -->
   <section class="card" id="rankingSection">
     <div class="ranking-header">
-      <h2 style="margin:0;">3. 現行スマホの参考：OSアップデート単価 TOP10</h2>
+      <h2 style="margin:0;">3. 現行機種の参考：OSアップデート単価 TOP10</h2>
       <div class="tab-group">
         <button id="tabBest" class="tab-btn active-best" onclick="switchRankingTab('best')">コスパ BEST 10</button>
         <button id="tabWorst" class="tab-btn" onclick="switchRankingTab('worst')">単価高め WORST 10</button>
@@ -499,96 +439,233 @@
     </div>
 
     <div class="notes">
-      <strong>算出基準と注釈（現行・公式在庫ありのスマートフォン限定／タブレット対象外）</strong>
+      <strong>算出基準と注釈（現行・公式在庫ありモデル限定）</strong>
       <ul>
-        <li>すべて<strong>おサイフケータイ（FeliCa）対応</strong>かつメーカー公式オンラインストア販売中の現行スマートフォンを対象とし、最小容量モデルの税込公式価格で算出しています。</li>
+        <li>すべて<strong>おサイフケータイ（FeliCa）対応</strong>かつメーカー公式オンラインストア販売中の現行機種を対象とし、最小容量モデルの税込公式価格で算出しています。</li>
         <li>最低保証表記または回数非公表のメーカーは、直近世代の更新実績に基づき補正しています（Apple：<strong>7回実績</strong>／OPPO Reno A系：<strong>2回実績</strong>／OPPO Find X系：<strong>4回実績</strong>／Xiaomiフラッグシップ：<strong>5回実績</strong>）。</li>
-        <li>ワースト側は高価格な折りたたみスマホや超高耐久・国産フラッグシップ機が中心であり、カメラや独自機能などハードウェア価値は計算に含めていません。</li>
-      </ul>
-    </div>
-  </section>
-
-  <!-- 4. メーカー別：平均OSアップデート期間 比較表 -->
-  <section class="card" id="makerAvgSection">
-    <h2>4. メーカー別：現行スマホの平均OSアップデート期間</h2>
-    <p style="font-size:0.86rem; color:var(--muted); margin:0 0 12px;">
-      おサイフケータイ対応・国内公式販売中の現行スマートフォンをメーカーごとに集計した平均OS更新期間（保証値または最新実績ベース）です。
-    </p>
-
-    <div class="table-wrap">
-      <table class="maker-table">
-        <thead>
-          <tr>
-            <th style="width:68px;">順位</th>
-            <th>メーカー</th>
-            <th>平均OS更新期間</th>
-            <th>集計対象の現行スマホと各回数（年数）</th>
-          </tr>
-        </thead>
-        <tbody id="makerAvgBody"></tbody>
-      </table>
-    </div>
-
-    <div class="notes">
-      <strong>集計メモ</strong>
-      <ul>
-        <li>Google・Apple・Samsung（約6.8〜7.0年/世代）が頭一つ抜けており、シリーズを問わず長期アップデートが期待できます。</li>
-        <li>Motorola・OPPO・SHARP などはラインナップによって更新回数が異なるため、平均値だけでなく機種ごとの保証回数もあわせてご確認ください。</li>
+        <li>ワースト側は高価格な折りたたみ機や超高耐久・国産フラッグシップ機が中心であり、カメラや独自機能などハードウェア価値は計算に含めていません。</li>
       </ul>
     </div>
   </section>
 </main>
 
 <script>
-  // 現在配信中の最新スマホOS情報（Android / iOS）
-  const LATEST_OS = {
-    android: {
-      version: "Android 17",
-      majorNumber: 17,
-      apiLevel: 37,
-      releaseDate: "2026年6月16日配信"
-    },
-    ios: {
-      version: "iOS 27.3.1",
-      majorVersion: "iOS 27",
-      majorNumber: 27,
-      releaseDate: "2026年12月21日配信"
+  // 診断用端末データベース（代表機種サンプル）
+  const DEVICE_DB = [
+    { name: "iPhone 17 / 17e / 17 Pro", maker: "Apple", release: "2025〜2026年", initialOS: "iOS 26", osEnd: "2032年頃予定", secEnd: "2033年以降予定", status: "green", note: "最新のサポート対象機種です。今後も長期間安心して利用できます。" },
+    { name: "iPhone 15 / 15 Plus / 15 Pro", maker: "Apple", release: "2023年9月", initialOS: "iOS 17", osEnd: "2030年頃予定", secEnd: "2031年以降予定", status: "green", note: "OS・セキュリティともに十分なサポート期間が残っています。" },
+    { name: "iPhone 13 / 13 mini", maker: "Apple", release: "2021年9月", initialOS: "iOS 15", osEnd: "2028年頃予定", secEnd: "2029年以降予定", status: "green", note: "まだ最新iOSのアップデート対象に含まれています。" },
+    { name: "iPhone 12 / 12 mini", maker: "Apple", release: "2020年10月", initialOS: "iOS 14", osEnd: "2027年頃目安", secEnd: "2028年頃目安", status: "yellow", note: "発売から6年が経過し、最新OSサポート終了が近づいています。買い替え検討時期です。" },
+    { name: "iPhone 11 / SE (第2世代)", maker: "Apple", release: "2019〜2020年", initialOS: "iOS 13", osEnd: "2026年（iOS 27が最終目安）", secEnd: "2027年頃目安", status: "yellow", note: "メジャーOS更新の最終盤です。来年にかけて対応外アプリが増える可能性があります。" },
+    { name: "iPhone XS / XR / X / 8以前", maker: "Apple", release: "2017〜2018年以前", initialOS: "iOS 11〜12", osEnd: "終了済み", secEnd: "終了済み", status: "red", note: "OS・セキュリティ更新ともに終了しています。決済やネットバンキング利用はリスクが高いため早めの買い替えを推奨します。" },
+
+    { name: "Galaxy S26 / S26+ / S26 Ultra", maker: "Samsung", release: "2026年3月", initialOS: "Android 16", osEnd: "最大7世代（Android 23まで）", secEnd: "2033年3月頃", status: "green", note: "発売後7回のOSアップグレードと7年間のセキュリティ更新が保証されています。" },
+    { name: "Galaxy S24 / S24 Ultra", maker: "Samsung", release: "2024年4月", initialOS: "Android 14", osEnd: "最大7世代（Android 21まで）", secEnd: "2031年4月頃", status: "green", note: "最大7世代OSアップグレード対象のため、まだまだ長く使えます。" },
+    { name: "Galaxy S22 / S22 Ultra", maker: "Samsung", release: "2022年4月", initialOS: "Android 12", osEnd: "Android 16で終了", secEnd: "2027年春頃まで", status: "yellow", note: "メジャーOS更新（4世代分）は完了し、セキュリティ更新のみ継続中の段階です。" },
+    { name: "Galaxy S21 / S20 / A52 5G以前", maker: "Samsung", release: "2020〜2021年", initialOS: "Android 10〜11", osEnd: "終了済み", secEnd: "終了済み", status: "red", note: "公式のOS・セキュリティサポートが終了しています。早めの買い替えをおすすめします。" },
+
+    { name: "Google Pixel 10a / Pixel 11", maker: "Google", release: "2026年", initialOS: "Android 16 / 17", osEnd: "発売から7年間", secEnd: "2033年まで", status: "green", note: "7年間のOS・セキュリティアップデート保証対象です。" },
+    { name: "Google Pixel 7a / 7 / 7 Pro", maker: "Google", release: "2022〜2023年", initialOS: "Android 13", osEnd: "2026年春で終了", secEnd: "2027〜2028年春まで", status: "yellow", note: "OSバージョンアップは終了し、セキュリティパッチのみ提供中の期間です。" },
+    { name: "Google Pixel 6a / 6 / 5以前", maker: "Google", release: "2021〜2022年", initialOS: "Android 11〜12", osEnd: "終了済み", secEnd: "2026〜2027年で終了", status: "red", note: "OS更新が終了し、セキュリティサポートも満了または終了直前です。" },
+
+    { name: "AQUOS sense11", maker: "SHARP", release: "2026年秋", initialOS: "Android 17", osEnd: "最大4回（Android 21まで）", secEnd: "2032年秋頃まで", status: "green", note: "OS更新最大4回・セキュリティ6年対応の現行モデルです。" },
+    { name: "AQUOS sense8", maker: "SHARP", release: "2023年11月", initialOS: "Android 13", osEnd: "最大3回（Android 16まで）", secEnd: "2028年11月頃まで", status: "yellow", note: "OSバージョンアップは上限に達しつつあり、セキュリティ更新期間へ移行しています。" },
+    { name: "AQUOS sense7 / sense6以前", maker: "SHARP", release: "2021〜2022年", initialOS: "Android 11〜12", osEnd: "終了済み", secEnd: "終了済み", status: "red", note: "OS・セキュリティともにサポート終了済みです。" },
+
+    { name: "Xperia 10 VIII", maker: "Sony", release: "2026年", initialOS: "Android 16", osEnd: "最大4回", secEnd: "最長6年間", status: "green", note: "OS最大4回・セキュリティ最長6年対応の現行モデルです。" },
+    { name: "Xperia 10 V / 1 V", maker: "Sony", release: "2023年", initialOS: "Android 13", osEnd: "終了済み（Android 15まで）", secEnd: "終了済み", status: "red", note: "Sonyの公式アップデート提供期間が終了しています。" }
+  ];
+
+  // コスパ BEST 10（おサイフケータイ対応・現行公式在庫あり・実績補正版）
+  const BEST_10 = [
+    { rank: "1位", name: "Google Pixel 10a", maker: "Google", price: 92800, updates: "7年間（保証）", unit: "約13,257円", badge: "rank-1" },
+    { rank: "2位", name: "Galaxy A57 5G", maker: "Samsung", price: 79800, updates: "最大6世代（保証）", unit: "13,300円", badge: "rank-2" },
+    { rank: "3位", name: "Nothing Phone (3a) Lite", maker: "Nothing", price: 42800, updates: "3年間（保証）", unit: "約14,267円", badge: "rank-3" },
+    { rank: "4位", name: "REDMI Note 15 Pro 5G", maker: "Xiaomi", price: 67980, updates: "最大4回（保証）", unit: "16,995円", badge: "" },
+    { rank: "5位", name: "iPhone 17e", maker: "Apple", price: 124800, updates: "7回（最新実績）", unit: "約17,829円", badge: "" },
+    { rank: "6位", name: "Google Pixel 11", maker: "Google", price: 136800, updates: "7年間（保証）", unit: "約19,543円", badge: "" },
+    { rank: "7位", name: "Nothing Phone (4a)", maker: "Nothing", price: 58800, updates: "3年間（保証）", unit: "19,600円", badge: "" },
+    { rank: "8位", name: "motorola edge 60", maker: "Motorola", price: 59800, updates: "最大3回（保証）", unit: "約19,933円", badge: "" },
+    { rank: "8位", name: "Nothing Phone (4b)", maker: "Nothing", price: 59800, updates: "3年間（保証）", unit: "約19,933円", badge: "" },
+    { rank: "10位", name: "Galaxy S26", maker: "Samsung", price: 155800, updates: "最大7世代（保証）", unit: "約22,257円", badge: "" }
+  ];
+
+  // 単価高め WORST 10（おサイフケータイ対応・現行公式在庫あり・実績補正版）
+  const WORST_10 = [
+    { rank: "W1位", name: "motorola razr 60 ultra", fold: true, maker: "Motorola", price: 199800, updates: "最大3回（保証）", unit: "66,600円" },
+    { rank: "W2位", name: "TORQUE G07", fold: false, maker: "京セラ", price: 131800, updates: "最大2回（保証）", unit: "65,900円" },
+    { rank: "W3位", name: "Xperia 1 VIII", fold: false, maker: "Sony", price: 235400, updates: "最大4回（保証）", unit: "58,850円" },
+    { rank: "W4位", name: "AQUOS R11", fold: false, maker: "SHARP", price: 163900, updates: "最大3回（保証）", unit: "約54,633円" },
+    { rank: "W5位", name: "iPhone Duo", fold: true, maker: "Apple", price: 364800, updates: "7回（最新実績）", unit: "約52,114円" },
+    { rank: "W6位", name: "Xiaomi 18 Pro Max", fold: false, maker: "Xiaomi", price: 239800, updates: "5回（実績）", unit: "47,960円" },
+    { rank: "W7位", name: "OPPO Find X10", fold: false, maker: "OPPO", price: 179800, updates: "4回（最新実績）", unit: "44,950円" },
+    { rank: "W8位", name: "OPPO Reno16 5G", fold: false, maker: "OPPO", price: 89800, updates: "2回（最新実績）", unit: "44,900円" },
+    { rank: "W9位", name: "Galaxy Z Fold8 Ultra", fold: true, maker: "Samsung", price: 296780, updates: "最大7世代（保証）", unit: "約42,397円" },
+    { rank: "W10位", name: "Google Pixel 11 Pro Fold", fold: true, maker: "Google", price: 279900, updates: "7年間（保証）", unit: "約39,986円" }
+  ];
+
+  // User-Agent 自動判定
+  function detectUA() {
+    const ua = navigator.userAgent;
+    const box = document.getElementById("uaDetectBox");
+    if (/iPhone|iPad|iPod/.test(ua)) {
+      const m = ua.match(/OS (\d+)[._](\d+)/);
+      const ver = m ? `iOS ${m[1]}.${m[2]}` : "iOS（バージョン非公開）";
+      box.innerHTML = `<strong>自動判定：</strong>iPhone / iPad（検出OS：${ver}）をお使いです。下の検索欄に「iPhone 13」などの機種名を入力して診断してください。`;
+    } else if (/Android/.test(ua)) {
+      const m = ua.match(/Android (\d+(?:\.\d+)?)/);
+      const ver = m ? `Android ${m[1]}` : "Android";
+      box.innerHTML = `<strong>自動判定：</strong>Android端末（検出OS：${ver}）をお使いです。下の検索欄に機種名を入力して診断してください。`;
+    } else {
+      box.innerHTML = `<strong>自動判定：</strong>PCまたはタブレットからのアクセスです。調べたいスマホの機種名を下に入力してください。`;
     }
-  };
+  }
 
-  function renderLatestOsInfo() {
-    const androidBadge = document.getElementById("latestAndroidBadge");
-    const iosBadge = document.getElementById("latestIosBadge");
-    const banner = document.getElementById("latestOsBanner");
+  function statusBadge(status) {
+    if (status === "green") return `<span class="badge badge-green">緑：サポート継続中</span>`;
+    if (status === "yellow") return `<span class="badge badge-yellow">黄：OS終了・セキュリティのみ</span>`;
+    return `<span class="badge badge-red">赤：サポート終了</span>`;
+  }
 
-    androidBadge.textContent = `最新Android：${LATEST_OS.android.version}（${LATEST_OS.android.releaseDate}）`;
-    iosBadge.textContent = `最新iOS：${LATEST_OS.ios.version}（${LATEST_OS.ios.releaseDate}）`;
+  function renderSearchList(query) {
+    const container = document.getElementById("searchResults");
+    const q = query.trim().toLowerCase();
+    if (!q) {
+      container.innerHTML = "";
+      return;
+    }
+    const hits = DEVICE_DB.filter(d =>
+      d.name.toLowerCase().includes(q) || d.maker.toLowerCase().includes(q)
+    );
+    if (hits.length === 0) {
+      container.innerHTML = `<div style="font-size:0.86rem; color:var(--muted); padding:6px;">該当する機種が見つかりません。シリーズ名（例：iPhone 13、Galaxy S22、Pixel 7a）で検索してみてください。</div>`;
+      return;
+    }
+    container.innerHTML = hits.map((d, idx) => `
+      <div class="model-item" onclick="showDiagnosis('${d.name}')">
+        <div>
+          <strong>${d.name}</strong>
+          <div class="model-meta">${d.maker} / ${d.release}発売</div>
+        </div>
+        ${statusBadge(d.status)}
+      </div>
+    `).join("");
+  }
 
-    banner.innerHTML = `
-      <span>
-        最新スマホOS：<strong>${LATEST_OS.android.version}</strong>（API ${LATEST_OS.android.apiLevel}） ／
-        <strong>${LATEST_OS.ios.version}</strong>（${LATEST_OS.ios.releaseDate}）
-      </span>
-      <span style="color:var(--muted); font-size:0.8rem;">※スマートフォン専用・機種により配信時期は異なります</span>
+  function quickSearch(term) {
+    const input = document.getElementById("modelSearch");
+    input.value = term;
+    renderSearchList(term);
+    const exact = DEVICE_DB.find(d => d.name.toLowerCase().includes(term.toLowerCase()));
+    if (exact) showDiagnosis(exact.name);
+  }
+
+  function showDiagnosis(name) {
+    const d = DEVICE_DB.find(item => item.name === name);
+    if (!d) return;
+    const panel = document.getElementById("diagnosticResult");
+    panel.style.display = "block";
+    panel.className = `result-panel result-${d.status}`;
+
+    let headline = "";
+    let cta = "";
+    if (d.status === "green") {
+      headline = `【緑判定】${d.name} は安心して使い続けられます`;
+    } else if (d.status === "yellow") {
+      headline = `【黄判定】${d.name} はOS更新が終了（または終了間近）です`;
+      cta = `<a href="#rankingSection" class="cta-jump" onclick="switchRankingTab('best')">▶ 長く使える現行コスパ機種 TOP10 を見る</a>`;
+    } else {
+      headline = `【赤判定】${d.name} はサポートが終了しています（買い替え推奨）`;
+      cta = `<a href="#rankingSection" class="cta-jump" onclick="switchRankingTab('best')">▶ 今買うならどれ？コスパ BEST 10 を確認する</a>`;
+    }
+
+    panel.innerHTML = `
+      <div class="result-title">${headline}</div>
+      <p style="margin:0 0 8px; font-size:0.92rem;">${d.note}</p>
+      <div class="result-grid">
+        <div><strong>発売時期：</strong>${d.release}</div>
+        <div><strong>初期OS：</strong>${d.initialOS}</div>
+        <div><strong>OSアップデート：</strong>${d.osEnd}</div>
+        <div><strong>セキュリティ更新：</strong>${d.secEnd}</div>
+      </div>
+      ${cta}
     `;
   }
 
-  const DEVICE_DB = [
-    { name: "iPhone 17 / 17e / 17 Pro", aliases: ["iphone17", "17e", "17pro"], maker: "Apple", release: "2025〜2026年", initialOS: "iOS 26", osEnd: "2032年頃予定", secEnd: "2033年以降予定", status: "green", note: "最新のサポート対象機種です。今後も長期間安心して利用できます。" },
-    { name: "iPhone 15 / 15 Plus / 15 Pro", aliases: ["iphone15", "15plus", "15pro"], maker: "Apple", release: "2023年9月", initialOS: "iOS 17", osEnd: "2030年頃予定", secEnd: "2031年以降予定", status: "green", note: "OS・セキュリティともに十分なサポート期間が残っています。" },
-    { name: "iPhone 13 / 13 mini", aliases: ["iphone13", "13mini"], maker: "Apple", release: "2021年9月", initialOS: "iOS 15", osEnd: "2028年頃予定", secEnd: "2029年以降予定", status: "green", note: "まだ最新iOSのアップデート対象に含まれています。" },
-    { name: "iPhone 12 / 12 mini", aliases: ["iphone12", "12mini"], maker: "Apple", release: "2020年10月", initialOS: "iOS 14", osEnd: "2027年頃目安", secEnd: "2028年頃目安", status: "yellow", note: "発売から6年が経過し、最新OSサポート終了が近づいています。買い替え検討時期です。" },
-    { name: "iPhone 11 / SE (第2世代)", aliases: ["iphone11", "se2", "iphonese2"], maker: "Apple", release: "2019〜2020年", initialOS: "iOS 13", osEnd: "2026年（iOS 27が最終目安）", secEnd: "2027年頃目安", status: "yellow", note: "メジャーOS更新の最終盤です。来年にかけて対応外アプリが増える可能性があります。" },
-    { name: "iPhone XS / XR / X / 8以前", aliases: ["iphonexs", "iphonexr", "iphonex", "iphone8"], maker: "Apple", release: "2017〜2018年以前", initialOS: "iOS 11〜12", osEnd: "終了済み", secEnd: "終了済み", status: "red", note: "OS・セキュリティ更新ともに終了しています。決済やネットバンキング利用はリスクが高いため早めの買い替えを推奨します。" },
+  let currentTab = "best";
+  let currentBudget = "all";
 
-    { name: "Galaxy S26 / S26+ / S26 Ultra", aliases: ["galaxys26", "s26", "s26ultra", "s26plus"], maker: "Samsung", release: "2026年3月", initialOS: "Android 16", osEnd: "最大7世代（Android 23まで）", secEnd: "2033年3月頃", status: "green", note: "発売後7回のOSアップグレードと7年間のセキュリティ更新が保証されています。" },
-    { name: "Galaxy Z Flip8 / Z Fold8 / Z Fold8 Ultra", aliases: ["zflip8", "zfold8", "zfold8ultra", "flip8", "fold8"], maker: "Samsung", release: "2026年8月", initialOS: "Android 17", osEnd: "最大7世代（Android 24まで）", secEnd: "2033年8月頃", status: "green", note: "発売後7回のOSアップグレードと7年間のセキュリティ更新が保証されています。" },
-    { name: "Galaxy A57 5G", aliases: ["galaxya57", "a57"], maker: "Samsung", release: "2026年4月", initialOS: "Android 16", osEnd: "最大6世代（Android 22まで）", secEnd: "2032年4月頃", status: "green", note: "ミドルレンジながら最大6世代のOSアップグレードに対応しています。" },
-    { name: "Galaxy S24 / S24 Ultra", aliases: ["galaxys24", "s24", "s24ultra"], maker: "Samsung", release: "2024年4月", initialOS: "Android 14", osEnd: "最大7世代（Android 21まで）", secEnd: "2031年4月頃", status: "green", note: "最大7世代OSアップグレード対象のため、まだまだ長く使えます。" },
-    { name: "Galaxy Z Flip4 / Z Fold4", aliases: ["zflip4", "zfold4", "flip4", "fold4", "galaxyzflip4", "galaxyzfold4"], maker: "Samsung", release: "2022年9月", initialOS: "Android 12", osEnd: "Android 16で終了", secEnd: "2027年9月頃まで", status: "yellow", note: "OSメジャー更新（4世代分）は完了し、セキュリティ更新のみ継続中の段階です。" },
-    { name: "Galaxy S22 / S22 Ultra", aliases: ["galaxys22", "s22", "s22ultra"], maker: "Samsung", release: "2022年4月", initialOS: "Android 12", osEnd: "Android 16で終了", secEnd: "2027年春頃まで", status: "yellow", note: "メジャーOS更新（4世代分）は完了し、セキュリティ更新のみ継続中の段階です。" },
-    { name: "Galaxy S21 / S20 / A52 5G以前", aliases: ["galaxys21", "s21", "s20", "a52"], maker: "Samsung", release: "2020〜2021年", initialOS: "Android 10〜11", osEnd: "終了済み", secEnd: "終了済み", status: "red", note: "公式のOS・セキュリティサポートが終了しています。早めの買い替えをおすすめします。" },
+  function switchRankingTab(tab) {
+    currentTab = tab;
+    const tabBest = document.getElementById("tabBest");
+    const tabWorst = document.getElementById("tabWorst");
+    const budgetGroup = document.getElementById("budgetFilterGroup");
+    const desc = document.getElementById("rankingDesc");
 
-    { name: "Google Pixel 10a / Pixel 11 / Pixel 11 Pro Fold", aliases: ["pixel10a", "pixel11", "pixel11profold", "10a", "11"], maker: "Google", release: "2026年", initialOS: "Android 16 / 17", osEnd: "発売から7年間", secEnd: "2033年まで", status: "green", note: "7年間のOS・セキュリティアップデート保証対象です。" },
-    { name: "Google Pixel 7a / 7 / 7 Pro", aliases: ["pixel7a", "pixel7", "pixel7pro", "7a"], maker: "Google", release: "2022〜2023年", initialOS: "Android 13", osEnd: "2026年春で終了", secEnd: "2027〜2028年春まで", status: "yellow", note: "OSバージョンアップは終了し、セキュリティパッチのみ提供中の期間です。" },
-    { name: "Google Pixel 6a / 6 / 5以前", aliases: ["pixel6a", "pixel6", "pixel5", "6a"], maker: "Go
+    if (tab === "best") {
+      tabBest.className = "tab-btn active-best";
+      tabWorst.className = "tab-btn";
+      budgetGroup.style.display = "flex";
+      desc.textContent = "メーカー公式価格をOSアップデート回数（保証または最新実績）で割った「1回あたりのコスト」が安い順です。";
+    } else {
+      tabBest.className = "tab-btn";
+      tabWorst.className = "tab-btn active-worst";
+      budgetGroup.style.display = "none";
+      desc.textContent = "メーカー公式価格をOSアップデート回数で割った「1回あたりのコスト」が高い順（参考）です。";
+    }
+    renderRankingTable();
+  }
+
+  function filterBudget(budget, btn) {
+    currentBudget = budget;
+    document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    renderRankingTable();
+  }
+
+  function renderRankingTable() {
+    const tbody = document.getElementById("rankingBody");
+    if (currentTab === "best") {
+      const list = BEST_10.filter(item => {
+        if (currentBudget === "under50") return item.price <= 50000;
+        if (currentBudget === "under100") return item.price <= 100000;
+        if (currentBudget === "over100") return item.price > 100000;
+        return true;
+      });
+      tbody.innerHTML = list.map(item => `
+        <tr>
+          <td><span class="rank-num ${item.badge}">${item.rank}</span></td>
+          <td><strong>${item.name}</strong></td>
+          <td>${item.maker}</td>
+          <td>${item.price.toLocaleString()}円</td>
+          <td>${item.updates}</td>
+          <td class="unit-price unit-best">${item.unit}</td>
+        </tr>
+      `).join("");
+    } else {
+      tbody.innerHTML = WORST_10.map(item => `
+        <tr>
+          <td><span class="rank-num rank-worst">${item.rank}</span></td>
+          <td>
+            <strong>${item.name}</strong>
+            ${item.fold ? `<span class="tag-fold">折りたたみ</span>` : ""}
+          </td>
+          <td>${item.maker}</td>
+          <td>${item.price.toLocaleString()}円</td>
+          <td>${item.updates}</td>
+          <td class="unit-price unit-worst">${item.unit}</td>
+        </tr>
+      `).join("");
+    }
+  }
+
+  document.getElementById("modelSearch").addEventListener("input", (e) => {
+    renderSearchList(e.target.value);
+  });
+
+  detectUA();
+  renderRankingTable();
+</script>
+
+</body>
+</html>

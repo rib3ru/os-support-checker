@@ -1124,23 +1124,16 @@
   }
 
   function getStatusLabel(status) {
-    if (status === "green") return "緑（サポート継続中）";
-    if (status === "yellow") return "黄（OS終了・セキュリティのみ）";
-    return "赤（サポート終了・買い替え推奨）";
+    if (status === "green") return "🟢 まだ安全に使えます（サポート継続中）";
+    if (status === "yellow") return "🟡 OS更新は終了（セキュリティ更新のみ継続）";
+    return "🔴 サポート終了（買い替え推奨）";
   }
 
   function buildDiagnosisShareText(d) {
     const shareUrl = getShareUrl(d);
-    const lines = [
-      `【スマホOS診断】${d.name}`,
-      `判定：${getStatusLabel(d.status)}`,
-      `現在のOS：${d.currentOS}`,
-      `OS更新：${d.osEnd} / セキュリティ：${d.secEnd}`,
-      `▼自分のスマホも診断する`,
-      shareUrl,
-      `#スマホ #OSアップデート #セキュリティ更新`
-    ].filter(Boolean);
-    return lines.join("\n");
+    return [`${d.name}：${getStatusLabel(d.status)}`, shareUrl]
+      .filter(Boolean)
+      .join("\n");
   }
 
   function setDiagFeedback(msg) {

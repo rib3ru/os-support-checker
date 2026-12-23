@@ -1131,7 +1131,10 @@
 
   function buildDiagnosisShareText(d) {
     const shareUrl = getShareUrl(d);
-    return [`${d.name}：${getStatusLabel(d.status)}`, shareUrl]
+    const remainLine = d.status === "red"
+      ? "今すぐ買い替えてください"
+      : estimateRemainingSupport(d).label;
+    return [`${d.name}：${getStatusLabel(d.status)}`, remainLine, shareUrl]
       .filter(Boolean)
       .join("\n");
   }

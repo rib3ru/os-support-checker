@@ -426,16 +426,16 @@
       type="text"
       id="modelSearch"
       class="search-box"
-      placeholder="スマホの機種名を入力して検索（例：iPhone 13, Galaxy S22, Galaxy Z Flip4, s26ultra）"
+      placeholder="スマホの機種名・メーカーを入力して検索（例：Xperia, iPhone 13, Galaxy S22, Pixel 7a）"
     />
     <div class="quick-chips">
       <span class="chip" onclick="quickSearch('iPhone 12')">iPhone 12</span>
-      <span class="chip" onclick="quickSearch('iPhone 15')">iPhone 15</span>
-      <span class="chip" onclick="quickSearch('Galaxy S22')">Galaxy S22</span>
-      <span class="chip" onclick="quickSearch('Galaxy Z Flip4')">Galaxy Z Flip4</span>
-      <span class="chip" onclick="quickSearch('s26ultra')">s26ultra</span>
+      <span class="chip" onclick="quickSearch('Galaxy S26')">Galaxy S26</span>
       <span class="chip" onclick="quickSearch('Pixel 7a')">Pixel 7a</span>
-      <span class="chip" onclick="quickSearch('AQUOS sense7')">AQUOS sense7</span>
+      <span class="chip" onclick="quickSearch('Xperia')">Xperia</span>
+      <span class="chip" onclick="quickSearch('AQUOS')">AQUOS</span>
+      <span class="chip" onclick="quickSearch('Xiaomi')">Xiaomi</span>
+      <span class="chip" onclick="quickSearch('OPPO')">OPPO</span>
     </div>
 
     <div id="searchResults" class="search-results"></div>
@@ -464,7 +464,7 @@
       </div>
     </details>
     <details class="guide-acc">
-      <summary>Xiaomi（REDMI / POCO）/ OPPO / Motorola の確認手順 <span>＋</span></summary>
+      <summary>Xiaomi（REDMI / POCO）/ OPPO / Motorola / ASUS の確認手順 <span>＋</span></summary>
       <div class="guide-body">
         「設定」＞ 一番上の「デバイス情報（または端末情報）」を開くと、<strong>デバイス名・モデル名</strong>および<strong>Androidバージョン</strong>が一覧で表示されます。
       </div>
@@ -567,101 +567,9 @@
     selected: "os_diag_session_selected_v1"
   };
 
+  let DEVICE_DB = [];
+  let isDbLoaded = false;
   let lastDiagnosedDevice = null;
-
-  function saveSessionState(queryVal, selectedName) {
-    try {
-      if (typeof queryVal === "string") {
-        sessionStorage.setItem(SESSION_KEYS.query, queryVal);
-      }
-      if (selectedName !== undefined) {
-        if (selectedName) {
-          sessionStorage.setItem(SESSION_KEYS.selected, selectedName);
-        } else {
-          sessionStorage.removeItem(SESSION_KEYS.selected);
-        }
-      }
-    } catch (e) {}
-  }
-
-  function restoreSessionState() {
-    try {
-      const savedQuery = sessionStorage.getItem(SESSION_KEYS.query) || "";
-      const savedSelected = sessionStorage.getItem(SESSION_KEYS.selected) || "";
-      const input = document.getElementById("modelSearch");
-
-      if (savedQuery) {
-        input.value = savedQuery;
-        renderSearchList(savedQuery, { persist: false });
-      } else {
-        input.value = "";
-        document.getElementById("searchResults").innerHTML = "";
-      }
-
-      if (savedSelected && DEVICE_DB.some(item => item.name === savedSelected)) {
-        showDiagnosis(savedSelected, { persist: false });
-      } else {
-        lastDiagnosedDevice = null;
-        const panel = document.getElementById("diagnosticResult");
-        panel.style.display = "none";
-        panel.innerHTML = "";
-      }
-    } catch (e) {}
-  }
-
-  function applyUrlParamDiagnosis() {
-    try {
-      const params = new URLSearchParams(window.location.search);
-      const modelId = params.get("m");
-      if (!modelId) return false;
-      const hit = DEVICE_DB.find(d => d.id === modelId);
-      if (!hit) return false;
-
-      const input = document.getElementById("modelSearch");
-      input.value = hit.name;
-      renderSearchList(hit.name, { persist: true });
-      showDiagnosis(hit.name, { persist: true });
-      return true;
-    } catch (e) {
-      return false;
-    }
-  }
-
-  function renderLatestOsInfo() {
-    const androidBadge = document.getElementById("latestAndroidBadge");
-    const iosBadge = document.getElementById("latestIosBadge");
-
-    androidBadge.textContent = `最新Android：${LATEST_OS.android.version}（${LATEST_OS.android.releaseDate}）`;
-    iosBadge.textContent = `最新iOS：${LATEST_OS.ios.version}（${LATEST_OS.ios.releaseDate}）`;
-  }
-
-  const DEVICE_DB = [
-    { id: "iphone-17", name: "iPhone 17 / 17e / 17 Pro", aliases: ["iphone17", "17e", "17pro"], maker: "Apple", release: "2025〜2026年", initialOS: "iOS 26", currentOS: "iOS 27.3.1（配信中）", osEnd: "2032年頃予定", secEnd: "2033年以降予定", status: "green", note: "iOS 27.3.1 が配信対象です。今後も長期間安心して利用できます。" },
-    { id: "iphone-15", name: "iPhone 15 / 15 Plus / 15 Pro", aliases: ["iphone15", "15plus", "15pro"], maker: "Apple", release: "2023年9月", initialOS: "iOS 17", currentOS: "iOS 27.3.1（配信中）", osEnd: "2030年頃予定", secEnd: "2031年以降予定", status: "green", note: "iOS 27.3.1 に対応しており、十分なサポート期間が残っています。" },
-    { id: "iphone-13", name: "iPhone 13 / 13 mini", aliases: ["iphone13", "13mini"], maker: "Apple", release: "2021年9月", initialOS: "iOS 15", currentOS: "iOS 27.3.1（配信中）", osEnd: "2028年頃予定", secEnd: "2029年以降予定", status: "green", note: "iOS 27.3.1 の配信対象に含まれています。" },
-    { id: "iphone-12", name: "iPhone 12 / 12 mini", aliases: ["iphone12", "12mini"], maker: "Apple", release: "2020年10月", initialOS: "iOS 14", currentOS: "iOS 27.3.1（配信中／終了接近）", osEnd: "2027年頃目安", secEnd: "2028年頃目安", status: "yellow", note: "iOS 27.3.1 に対応していますが、発売から6年が経過しOSサポート終了が近づいています。" },
-    { id: "iphone-11", name: "iPhone 11 / SE (第2世代)", aliases: ["iphone11", "se2", "iphonese2"], maker: "Apple", release: "2019〜2020年", initialOS: "iOS 13", currentOS: "iOS 27.3.1（iOS 18.7.13系統も選択可）", osEnd: "2026年（iOS 27系が最終目安）", secEnd: "2027年頃目安", status: "yellow", note: "最新iOS 27.3.1に対応しつつ、iOS 18.7.13などの旧世代アップデートも並行提供される移行期・最終盤です。" },
-    { id: "iphone-xs-old", name: "iPhone XS / XR / X / 8以前", aliases: ["iphonexs", "iphonexr", "iphonex", "iphone8"], maker: "Apple", release: "2017〜2018年以前", initialOS: "iOS 11〜12", currentOS: "iOS 27非対応（iOS 18.7.13等の対応状況は要確認）", osEnd: "終了済み", secEnd: "終了済み", status: "red", note: "iOS 27系は非対応です。iOS 18.7.13等の旧世代向け配信状況は機種により異なるため、早めの買い替えもご検討ください。" },
-
-    { id: "galaxy-s26", name: "Galaxy S26 / S26+ / S26 Ultra", aliases: ["galaxys26", "s26", "s26ultra", "s26plus"], maker: "Samsung", release: "2026年3月", initialOS: "Android 16", currentOS: "Android 17（One UI 9系・順次/提供中）", osEnd: "最大7世代（Android 23まで）", secEnd: "2033年3月頃", status: "green", note: "発売後7回のOSアップグレードと7年間のセキュリティ更新が保証されています。" },
-    { id: "galaxy-z8", name: "Galaxy Z Flip8 / Z Fold8 / Z Fold8 Ultra", aliases: ["zflip8", "zfold8", "zfold8ultra", "flip8", "fold8"], maker: "Samsung", release: "2026年8月", initialOS: "Android 17", currentOS: "Android 17（One UI 9 初期搭載）", osEnd: "最大7世代（Android 24まで）", secEnd: "2033年8月頃", status: "green", note: "Android 17（One UI 9）搭載モデルで、7世代のOS更新が保証されています。" },
-    { id: "galaxy-a57", name: "Galaxy A57 5G", aliases: ["galaxya57", "a57"], maker: "Samsung", release: "2026年4月", initialOS: "Android 16", currentOS: "Android 17（One UI 9系・順次/提供中）", osEnd: "最大6世代（Android 22まで）", secEnd: "2032年4月頃", status: "green", note: "ミドルレンジながら最大6世代のOSアップグレードに対応しています。" },
-    { id: "galaxy-s24", name: "Galaxy S24 / S24 Ultra", aliases: ["galaxys24", "s24", "s24ultra"], maker: "Samsung", release: "2024年4月", initialOS: "Android 14", currentOS: "Android 17（One UI 9系・順次展開中）", osEnd: "最大7世代（Android 21まで）", secEnd: "2031年4月頃", status: "green", note: "最大7世代OSアップグレード対象のため、まだまだ長く使えます。" },
-    { id: "galaxy-z4", name: "Galaxy Z Flip4 / Z Fold4", aliases: ["zflip4", "zfold4", "flip4", "fold4", "galaxyzflip4", "galaxyzfold4"], maker: "Samsung", release: "2022年9月", initialOS: "Android 12", currentOS: "Android 16（OS更新終了・セキュリティ継続）", osEnd: "Android 16で終了", secEnd: "2027年9月頃まで", status: "yellow", note: "OSメジャー更新（4世代分）はAndroid 16で完了し、セキュリティ更新のみ継続中の段階です。" },
-    { id: "galaxy-s22", name: "Galaxy S22 / S22 Ultra", aliases: ["galaxys22", "s22", "s22ultra"], maker: "Samsung", release: "2022年4月", initialOS: "Android 12", currentOS: "Android 16（OS更新終了・セキュリティ継続）", osEnd: "Android 16で終了", secEnd: "2027年春頃まで", status: "yellow", note: "メジャーOS更新（4世代分）はAndroid 16で完了し、セキュリティ更新のみ継続中の段階です。" },
-    { id: "galaxy-s21-old", name: "Galaxy S21 / S20 / A52 5G以前", aliases: ["galaxys21", "s21", "s20", "a52"], maker: "Samsung", release: "2020〜2021年", initialOS: "Android 10〜11", currentOS: "サポート終了（Android 13〜15止まり）", osEnd: "終了済み", secEnd: "終了済み", status: "red", note: "公式のOS・セキュリティサポートが終了しています。早めの買い替えをおすすめします。" },
-
-    { id: "pixel-11", name: "Google Pixel 10a / Pixel 11 / Pixel 11 Pro Fold", aliases: ["pixel10a", "pixel11", "pixel11profold", "10a", "11"], maker: "Google", release: "2026年", initialOS: "Android 16 / 17", currentOS: "Android 17（配信済み・2026年12月更新）", osEnd: "発売から7年間", secEnd: "2033年まで", status: "green", note: "Android 17 配信済みで、7年間のOS・セキュリティアップデート保証対象です。" },
-    { id: "pixel-7", name: "Google Pixel 7a / 7 / 7 Pro", aliases: ["pixel7a", "pixel7", "pixel7pro", "7a"], maker: "Google", release: "2022〜2023年", initialOS: "Android 13", currentOS: "Android 16（OS更新終了・セキュリティ継続）", osEnd: "2026年春で終了", secEnd: "2027〜2028年春まで", status: "yellow", note: "OSバージョンアップは終了し、セキュリティパッチのみ提供中の期間です。" },
-    { id: "pixel-6-old", name: "Google Pixel 6a / 6 / 5以前", aliases: ["pixel6a", "pixel6", "pixel5", "6a"], maker: "Google", release: "2021〜2022年", initialOS: "Android 11〜12", currentOS: "サポート終了または終了直前", osEnd: "終了済み", secEnd: "2026〜2027年で終了", status: "red", note: "OS更新が終了し、セキュリティサポートも満了または終了直前です。" },
-
-    { id: "aquos-sense11", name: "AQUOS sense11 / AQUOS R11", aliases: ["aquossense11", "sense11", "aquosr11", "r11"], maker: "SHARP", release: "2026年", initialOS: "Android 17", currentOS: "Android 17（最新シリーズ・順次展開中）", osEnd: "最大4回（sense11）/ 最大3回（R11）", secEnd: "最長6年間", status: "green", note: "現行のAQUOSシリーズでサポート期間が残っています。" },
-    { id: "aquos-sense8", name: "AQUOS sense8", aliases: ["aquossense8", "sense8"], maker: "SHARP", release: "2023年11月", initialOS: "Android 13", currentOS: "Android 16（OS上限目安・セキュリティ継続）", osEnd: "最大3回（Android 16まで）", secEnd: "2028年11月頃まで", status: "yellow", note: "OSバージョンアップは上限に達しつつあり、セキュリティ更新期間へ移行しています。" },
-    { id: "aquos-sense7-old", name: "AQUOS sense7 / sense6以前", aliases: ["aquossense7", "sense7", "sense6"], maker: "SHARP", release: "2021〜2022年", initialOS: "Android 11〜12", currentOS: "サポート終了", osEnd: "終了済み", secEnd: "終了済み", status: "red", note: "OS・セキュリティともにサポート終了済みです。" },
-
-    { id: "xperia-10-viii", name: "Xperia 10 VIII / Xperia 1 VIII", aliases: ["xperia10viii", "xperia1viii", "10viii", "1viii"], maker: "Sony", release: "2026年", initialOS: "Android 16", currentOS: "Android 17（国内版・順次配信中）", osEnd: "最大4回", secEnd: "最長6年間", status: "green", note: "国内向けモデルでAndroid 17の配信が順次始まっており、OS最大4回・セキュリティ最長6年対応です。" },
-    { id: "xperia-10-v", name: "Xperia 10 V / 1 V", aliases: ["xperia10v", "xperia1v", "10v", "1v"], maker: "Sony", release: "2023年", initialOS: "Android 13", currentOS: "サポート終了（Android 15まで）", osEnd: "終了済み（Android 15まで）", secEnd: "終了済み", status: "red", note: "Sonyの公式アップデート提供期間が終了しています。" }
-  ];
 
   const BEST_10 = [
     { rank: "1位", name: "Google Pixel 10a", maker: "Google", price: 92800, updates: "7年間（保証）", unit: "約13,257円", badge: "rank-1" },
@@ -702,6 +610,94 @@
     { rank: "7位", maker: "OPPO", avg: "約3.0回（実績）", tier: "avg-mid", models: "Reno15 A（2回実績）、Reno16 5G（2回実績）、Find X9（4回実績）、Find X10（4回実績）" },
     { rank: "11位", maker: "京セラ", avg: "2.0回", tier: "avg-low", models: "TORQUE G07（2回）" }
   ];
+
+  async function loadDeviceDatabase() {
+    try {
+      const res = await fetch("./devices.json", { cache: "no-cache" });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      if (!Array.isArray(data)) throw new Error("Invalid JSON format");
+      DEVICE_DB = data;
+      isDbLoaded = true;
+
+      if (!applyUrlParamDiagnosis()) {
+        restoreSessionState();
+      }
+    } catch (err) {
+      document.getElementById("searchResults").innerHTML =
+        `<div style="font-size:0.86rem; color:#991b1b; padding:8px; background:#fef2f2; border:1px solid #ef4444; border-radius:8px;">
+          機種データ（<code>devices.json</code>）の読み込みに失敗しました。同じフォルダに <code>devices.json</code> が配置されているか確認してください。
+        </div>`;
+    }
+  }
+
+  function saveSessionState(queryVal, selectedName) {
+    try {
+      if (typeof queryVal === "string") {
+        sessionStorage.setItem(SESSION_KEYS.query, queryVal);
+      }
+      if (selectedName !== undefined) {
+        if (selectedName) {
+          sessionStorage.setItem(SESSION_KEYS.selected, selectedName);
+        } else {
+          sessionStorage.removeItem(SESSION_KEYS.selected);
+        }
+      }
+    } catch (e) {}
+  }
+
+  function restoreSessionState() {
+    if (!isDbLoaded) return;
+    try {
+      const savedQuery = sessionStorage.getItem(SESSION_KEYS.query) || "";
+      const savedSelected = sessionStorage.getItem(SESSION_KEYS.selected) || "";
+      const input = document.getElementById("modelSearch");
+
+      if (savedQuery) {
+        input.value = savedQuery;
+        renderSearchList(savedQuery, { persist: false });
+      } else {
+        input.value = "";
+        document.getElementById("searchResults").innerHTML = "";
+      }
+
+      if (savedSelected && DEVICE_DB.some(item => item.name === savedSelected)) {
+        showDiagnosis(savedSelected, { persist: false });
+      } else {
+        lastDiagnosedDevice = null;
+        const panel = document.getElementById("diagnosticResult");
+        panel.style.display = "none";
+        panel.innerHTML = "";
+      }
+    } catch (e) {}
+  }
+
+  function applyUrlParamDiagnosis() {
+    if (!isDbLoaded) return false;
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const modelId = params.get("m");
+      if (!modelId) return false;
+      const hit = DEVICE_DB.find(d => d.id === modelId);
+      if (!hit) return false;
+
+      const input = document.getElementById("modelSearch");
+      input.value = hit.name;
+      renderSearchList(hit.name, { persist: true });
+      showDiagnosis(hit.name, { persist: true });
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function renderLatestOsInfo() {
+    const androidBadge = document.getElementById("latestAndroidBadge");
+    const iosBadge = document.getElementById("latestIosBadge");
+
+    androidBadge.textContent = `最新Android：${LATEST_OS.android.version}（${LATEST_OS.android.releaseDate}）`;
+    iosBadge.textContent = `最新iOS：${LATEST_OS.ios.version}（${LATEST_OS.ios.releaseDate}）`;
+  }
 
   function getShareUrl(device) {
     try {
@@ -814,6 +810,8 @@
       saveSessionState(rawQuery);
     }
 
+    if (!isDbLoaded) return;
+
     if (!q) {
       container.innerHTML = "";
       return;
@@ -825,11 +823,11 @@
       return normName.includes(q) || normMaker.includes(q) || normAliases.some(a => a.includes(q));
     });
     if (hits.length === 0) {
-      container.innerHTML = `<div style="font-size:0.86rem; color:var(--muted); padding:6px;">該当するスマホが見つかりません。シリーズ名（例：iPhone 13、Galaxy S22、Galaxy Z Flip4、Pixel 7a）で検索してみてください。</div>`;
+      container.innerHTML = `<div style="font-size:0.86rem; color:var(--muted); padding:6px;">該当するスマホが見つかりません。メーカー名やシリーズ名（例：Xperia、iPhone 13、Galaxy S22、Pixel 7a）で検索してみてください。</div>`;
       return;
     }
     container.innerHTML = hits.map(d => `
-      <div class="model-item" onclick="showDiagnosis('${d.name}')">
+      <div class="model-item" onclick="showDiagnosis('${d.name.replace(/'/g, "\\'")}')">
         <div>
           <strong>${d.name}</strong>
           <div class="model-meta">${d.maker} / ${d.release}発売</div>
@@ -844,10 +842,10 @@
     input.value = term;
     renderSearchList(term, { persist: true });
     const normTerm = normalizeStr(term);
-    const exact = DEVICE_DB.find(d =>
-      normalizeStr(d.name).includes(normTerm) || (d.aliases || []).some(a => normalizeStr(a).includes(normTerm))
+    const hits = DEVICE_DB.filter(d =>
+      normalizeStr(d.name).includes(normTerm) || normalizeStr(d.maker).includes(normTerm) || (d.aliases || []).some(a => normalizeStr(a).includes(normTerm))
     );
-    if (exact) showDiagnosis(exact.name, { persist: true });
+    if (hits.length === 1) showDiagnosis(hits[0].name, { persist: true });
   }
 
   function showDiagnosis(name, opts = { persist: true }) {
@@ -980,7 +978,7 @@
   });
 
   window.addEventListener("pageshow", () => {
-    if (!applyUrlParamDiagnosis()) {
+    if (isDbLoaded && !applyUrlParamDiagnosis()) {
       restoreSessionState();
     }
   });
@@ -988,9 +986,7 @@
   renderLatestOsInfo();
   renderRankingTable();
   renderMakerAvgTable();
-  if (!applyUrlParamDiagnosis()) {
-    restoreSessionState();
-  }
+  loadDeviceDatabase();
 </script>
 
 </body>

@@ -4,6 +4,18 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>スマホOS・セキュリティ更新サポート診断＆買い替えコスパ参考</title>
+  <meta name="description" content="お使いのスマートフォン（iPhone / Android）のOS・セキュリティ更新サポート期限を色分け診断。おサイフケータイ対応・国内現行スマホ全機種のOSアップデート単価コスパランキングも比較できます。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="スマホOS・セキュリティ更新サポート診断" />
+  <meta property="og:locale" content="ja_JP" />
+  <meta property="og:title" content="スマホOS・セキュリティ更新サポート診断＆買い替えコスパ参考" />
+  <meta property="og:description" content="自分のスマホはあと何年安全に使える？機種名またはOSバージョンから即診断＆国内現行FeliCaスマホのOS更新単価ランキングを一覧比較。" />
+  <meta property="og:url" content="https://rib3ru.github.io/os-support-checker/" />
+  <meta property="og:image" content="https://rib3ru.github.io/os-support-checker/ogp.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="スマホOS・セキュリティ更新サポート診断＆買い替えコスパ参考" />
+  <meta name="twitter:description" content="自分のスマホはあと何年安全に使える？機種名またはOSバージョンから即診断＆国内現行FeliCaスマホのOS更新単価ランキングを一覧比較。" />
+  <meta name="twitter:image" content="https://rib3ru.github.io/os-support-checker/ogp.png" />
   <style>
     :root {
       --bg: #f8fafc;
@@ -75,6 +87,16 @@
       padding: 4px 12px;
       border-radius: 999px;
     }
+    .updated-at-pill {
+      display: inline-block;
+      background: rgba(148, 163, 184, 0.18);
+      border: 1px solid rgba(148, 163, 184, 0.45);
+      color: #e2e8f0;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 4px 11px;
+      border-radius: 999px;
+    }
 
     main {
       max-width: 840px;
@@ -136,20 +158,40 @@
       display: grid;
       gap: 8px;
     }
+    .model-entry {
+      display: flex;
+      flex-direction: column;
+    }
     .model-item {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 10px;
       padding: 12px 14px;
       border: 1px solid var(--border);
       border-radius: 10px;
       cursor: pointer;
       background: #fff;
-      transition: transform 0.1s, border-color 0.15s;
+      transition: transform 0.1s, border-color 0.15s, background-color 0.15s;
     }
     .model-item:hover {
       border-color: var(--primary);
       transform: translateY(-1px);
+    }
+    .model-item.is-open {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+    .model-item-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .model-chevron {
+      font-size: 0.72rem;
+      color: var(--muted);
+      line-height: 1;
     }
     .model-meta {
       font-size: 0.8rem;
@@ -175,6 +217,10 @@
       margin-top: 16px;
       border-width: 2px;
       border-style: solid;
+    }
+    .result-panel.inline-result-panel {
+      display: block;
+      margin-top: 6px;
     }
     .result-green { background: var(--green-bg); border-color: var(--green-border); color: var(--green-text); }
     .result-yellow { background: var(--yellow-bg); border-color: var(--yellow-border); color: var(--yellow-text); }
@@ -283,30 +329,16 @@
       gap: 10px;
       margin-bottom: 12px;
     }
-    .tab-group {
-      display: flex;
-      gap: 6px;
-      background: #f1f5f9;
-      padding: 4px;
-      border-radius: 10px;
-    }
-    .tab-btn {
-      border: none;
-      background: transparent;
-      padding: 8px 14px;
-      border-radius: 8px;
+    .ranking-count {
+      display: inline-block;
+      font-size: 0.8rem;
       font-weight: 700;
-      font-size: 0.88rem;
-      cursor: pointer;
-      color: var(--muted);
-    }
-    .tab-btn.active-best {
-      background: var(--primary);
-      color: #fff;
-    }
-    .tab-btn.active-worst {
-      background: #dc2626;
-      color: #fff;
+      color: var(--primary);
+      background: var(--primary-light);
+      border: 1px solid #bfdbfe;
+      padding: 3px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
     }
 
     .budget-filters {
@@ -329,8 +361,92 @@
       border-color: #0f172a;
     }
 
+    .table-scroll-container {
+      position: relative;
+    }
+    .scroll-hint-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      padding: 6px 10px;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #475569;
+    }
+    .table-scroll-container.is-scrollable .scroll-hint-bar {
+      display: flex;
+    }
+    .scroll-hint-text {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .scroll-arrow-group {
+      display: inline-flex;
+      gap: 6px;
+    }
+    .scroll-arrow-btn {
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      width: 30px;
+      height: 26px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s, border-color 0.15s, opacity 0.15s;
+    }
+    .scroll-arrow-btn:hover:not(:disabled) {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .scroll-arrow-btn:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+    .table-viewport {
+      position: relative;
+    }
+    .table-viewport::before,
+    .table-viewport::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 24px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s;
+      z-index: 2;
+    }
+    .table-viewport::before {
+      left: 0;
+      background: linear-gradient(to right, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0));
+    }
+    .table-viewport::after {
+      right: 0;
+      background: linear-gradient(to left, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0));
+    }
+    .table-scroll-container.can-scroll-left .table-viewport::before {
+      opacity: 1;
+    }
+    .table-scroll-container.can-scroll-right .table-viewport::after {
+      opacity: 1;
+    }
     .table-wrap {
       overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
     }
     table {
       width: 100%;
@@ -404,6 +520,171 @@
       margin: 4px 0 0;
       padding-left: 18px;
     }
+
+    /* 診断モード切替タブ */
+    .diag-mode-tabs {
+      display: inline-flex;
+      gap: 4px;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+    }
+    .diag-mode-btn {
+      border: none;
+      background: transparent;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .diag-mode-btn.active {
+      background: #ffffff;
+      color: var(--text);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+
+    /* OSバージョン簡易診断 */
+    .os-quick-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    .os-quick-select {
+      padding: 10px 12px;
+      font-size: 0.92rem;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+      min-width: 170px;
+      flex: 1 1 180px;
+    }
+    .os-quick-select:focus {
+      border-color: var(--primary);
+    }
+
+    /* 残り期間インジケーター */
+    .remain-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin: 8px 0 10px;
+      padding: 9px 12px;
+      background: rgba(255, 255, 255, 0.78);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 0.84rem;
+    }
+    .remain-pill {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.78rem;
+      white-space: nowrap;
+    }
+    .remain-green { background: #d1fae5; color: #065f46; }
+    .remain-yellow { background: #fef3c7; color: #92400e; }
+    .remain-red { background: #fee2e2; color: #991b1b; }
+    .remain-track {
+      flex: 1 1 140px;
+      min-width: 110px;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .remain-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+    .remain-fill-green { background: #10b981; }
+    .remain-fill-yellow { background: #f59e0b; }
+    .remain-fill-red { background: #ef4444; }
+
+    /* 後継機・買い替えレコメンド */
+    .reco-box {
+      margin-top: 12px;
+      padding: 12px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(15, 23, 42, 0.1);
+      border-radius: 10px;
+      color: var(--text);
+    }
+    .reco-title {
+      font-size: 0.84rem;
+      font-weight: 800;
+      margin: 0 0 8px;
+      color: #0f172a;
+    }
+    .reco-list {
+      display: grid;
+      gap: 6px;
+    }
+    .reco-item {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px 12px;
+      padding: 7px 10px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.82rem;
+    }
+    .reco-meta {
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+    .reco-unit {
+      font-weight: 800;
+      color: #059669;
+      white-space: nowrap;
+    }
+
+    /* ランキング絞り込み・並び替えコントロール */
+    .ranking-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 10px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .control-select {
+      padding: 6px 10px;
+      font-size: 0.82rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .control-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.82rem;
+      color: #334155;
+      cursor: pointer;
+      user-select: none;
+      padding: 5px 10px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    .control-check input {
+      margin: 0;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
@@ -414,6 +695,7 @@
   <div class="latest-os-pills">
     <span id="latestAndroidBadge" class="latest-os-pill"></span>
     <span id="latestIosBadge" class="latest-ios-pill"></span>
+    <span id="updatedAtBadge" class="updated-at-pill"></span>
   </div>
 </header>
 
@@ -422,29 +704,50 @@
   <section class="card">
     <h2>1. お使いのスマホを診断する</h2>
 
-    <input
-      type="text"
-      id="modelSearch"
-      class="search-box"
-      placeholder="スマホの機種名・メーカーを入力して検索（例：Xperia, iPhone 13, Galaxy S22, Pixel 7a）"
-    />
-    <div class="quick-chips">
-      <span class="chip" onclick="quickSearch('Apple')">Apple</span>
-      <span class="chip" onclick="quickSearch('Samsung')">Samsung</span>
-      <span class="chip" onclick="quickSearch('Google')">Google</span>
-      <span class="chip" onclick="quickSearch('Sony')">Sony</span>
-      <span class="chip" onclick="quickSearch('SHARP')">SHARP</span>
-      <span class="chip" onclick="quickSearch('Xiaomi')">Xiaomi</span>
-      <span class="chip" onclick="quickSearch('OPPO')">OPPO</span>
-      <span class="chip" onclick="quickSearch('Motorola')">Motorola</span>
-      <span class="chip" onclick="quickSearch('FCNT')">FCNT</span>
-      <span class="chip" onclick="quickSearch('Nothing')">Nothing</span>
-      <span class="chip" onclick="quickSearch('京セラ')">京セラ</span>
-      <span class="chip" onclick="quickSearch('ASUS')">ASUS</span>
+    <div class="diag-mode-tabs" role="tablist" aria-label="診断方法の切り替え">
+      <button type="button" id="modeModelBtn" class="diag-mode-btn active" role="tab" aria-selected="true" onclick="switchDiagMode('model')">機種名から診断</button>
+      <button type="button" id="modeOsBtn" class="diag-mode-btn" role="tab" aria-selected="false" onclick="switchDiagMode('os')">OSバージョンから簡易診断</button>
     </div>
 
-    <div id="searchResults" class="search-results"></div>
-    <div id="diagnosticResult" class="result-panel"></div>
+    <div id="diagModelPane">
+      <input
+        type="text"
+        id="modelSearch"
+        class="search-box"
+        placeholder="スマホの機種名・メーカーを入力して検索（例：Xperia, iPhone 13, Galaxy S22, Pixel 7a）"
+      />
+      <div class="quick-chips">
+        <span class="chip" onclick="quickSearch('Apple')">Apple</span>
+        <span class="chip" onclick="quickSearch('Samsung')">Samsung</span>
+        <span class="chip" onclick="quickSearch('Google')">Google</span>
+        <span class="chip" onclick="quickSearch('Sony')">Sony</span>
+        <span class="chip" onclick="quickSearch('SHARP')">SHARP</span>
+        <span class="chip" onclick="quickSearch('Xiaomi')">Xiaomi</span>
+        <span class="chip" onclick="quickSearch('OPPO')">OPPO</span>
+        <span class="chip" onclick="quickSearch('Motorola')">Motorola</span>
+        <span class="chip" onclick="quickSearch('FCNT')">FCNT</span>
+        <span class="chip" onclick="quickSearch('Nothing')">Nothing</span>
+        <span class="chip" onclick="quickSearch('京セラ')">京セラ</span>
+        <span class="chip" onclick="quickSearch('ASUS')">ASUS</span>
+      </div>
+
+      <div id="searchResults" class="search-results"></div>
+      <div id="diagnosticResult" class="result-panel"></div>
+    </div>
+
+    <div id="diagOsPane" style="display:none;">
+      <p style="font-size:0.86rem; color:var(--muted); margin:0 0 10px;">
+        機種名が分からない場合は、現在お使いのOSとバージョンを選ぶだけで安全性の目安を簡易診断できます。
+      </p>
+      <div class="os-quick-row">
+        <select id="osTypeSelect" class="os-quick-select" aria-label="OSの種類" onchange="populateOsVersions()">
+          <option value="android">Android</option>
+          <option value="ios">iPhone（iOS）</option>
+        </select>
+        <select id="osVersionSelect" class="os-quick-select" aria-label="OSバージョン" onchange="runOsQuickDiagnosis()"></select>
+      </div>
+      <div id="osQuickResult" class="result-panel"></div>
+    </div>
   </section>
 
   <!-- 2. メーカー別・機種名とOSバージョンの確認手順 -->
@@ -476,18 +779,61 @@
     </details>
   </section>
 
-  <!-- 3. 現行機種の参考：ベスト＆ワースト TOP10 -->
+  <!-- 3. メーカー別・OSアップデートのやり方 -->
+  <section class="card" id="updateGuideSection">
+    <h2>3. OSアップデート・セキュリティ更新のやり方（メーカー別）</h2>
+    <p style="font-size:0.86rem; color:var(--muted); margin:0 0 12px;">
+      お使いのメーカーをタップして手順を確認できます。アップデート前は<strong>Wi-Fi接続・バッテリー50%以上（充電中推奨）・空き容量の確保・大切なデータのバックアップ</strong>をしておくと安心です。
+    </p>
+    <details class="guide-acc">
+      <summary>iPhone（iOS）のアップデート手順 <span>＋</span></summary>
+      <div class="guide-body">
+        「設定」アプリ ＞「一般」＞「ソフトウェアアップデート」を開きます。新しいバージョンが表示されたら<strong>「今すぐアップデート」</strong>（または「ダウンロードしてインストール」）をタップし、パスコードを入力して再起動が完了するまで待ちます。
+      </div>
+    </details>
+    <details class="guide-acc">
+      <summary>Galaxy（Samsung）のアップデート手順 <span>＋</span></summary>
+      <div class="guide-body">
+        「設定」＞「ソフトウェア更新」＞<strong>「ダウンロードおよびインストール」</strong>をタップします。更新が見つかったら「ダウンロード」を選び、完了後に「今すぐインストール」をタップして再起動します。
+      </div>
+    </details>
+    <details class="guide-acc">
+      <summary>Google Pixel のアップデート手順 <span>＋</span></summary>
+      <div class="guide-body">
+        「設定」＞「システム」＞「ソフトウェアのアップデート」＞<strong>「システム アップデート」</strong>を開き、「アップデートをチェック」をタップします。ダウンロード完了後、案内に従って再起動すると適用されます。
+      </div>
+    </details>
+    <details class="guide-acc">
+      <summary>Xperia / AQUOS / arrows / Nothing / Motorola / 京セラ の手順 <span>＋</span></summary>
+      <div class="guide-body">
+        「設定」＞「システム」＞<strong>「システム アップデート」</strong>（機種によっては「ソフトウェア更新」や「設定」直下の「ソフトウェア更新」）を開き、更新を確認してダウンロード・再起動します。<br />
+        <span style="font-size:0.82rem; color:var(--muted);">※ドコモ・au・ソフトバンク等のキャリア版では「設定」＞「システム」＞「詳細設定」や「設定」＞「端末情報」内にある場合があります。</span>
+      </div>
+    </details>
+    <details class="guide-acc">
+      <summary>Xiaomi（REDMI / POCO）のアップデート手順 <span>＋</span></summary>
+      <div class="guide-body">
+        「設定」＞ 一番上の「デバイス情報」＞ 画面上部の<strong>「Xiaomi HyperOS（またはMIUI）バージョン」</strong>をタップします。更新が表示されたら「アップデートをダウンロード」→「今すぐ再起動」で完了します。
+      </div>
+    </details>
+    <details class="guide-acc">
+      <summary>OPPO / ASUS のアップデート手順 <span>＋</span></summary>
+      <div class="guide-body">
+        <strong>OPPO（ColorOS）：</strong>「設定」＞「システムと更新」（または「デバイスについて」）＞「ソフトウェアアップデート」からダウンロード・インストールします。<br />
+        <strong>ASUS（Zenfone / ROG Phone）：</strong>「設定」＞「システム」＞「システムアップデート」＞「更新を確認」から適用します。
+      </div>
+    </details>
+  </section>
+
+  <!-- 4. 現行スマホの参考：OSアップデート単価ランキング（全機種一覧） -->
   <section class="card" id="rankingSection">
     <div class="ranking-header">
-      <h2 style="margin:0;">3. 現行スマホの参考：OSアップデート単価 TOP10</h2>
-      <div class="tab-group">
-        <button id="tabBest" class="tab-btn active-best" onclick="switchRankingTab('best')">コスパ BEST 10</button>
-        <button id="tabWorst" class="tab-btn" onclick="switchRankingTab('worst')">単価高め WORST 10</button>
-      </div>
+      <h2 style="margin:0;">4. 現行スマホの参考：OSアップデート単価ランキング</h2>
+      <span id="rankingCount" class="ranking-count"></span>
     </div>
 
     <p id="rankingDesc" style="font-size:0.86rem; color:var(--muted); margin:0 0 12px;">
-      メーカー公式価格をOSアップデート回数（保証または最新実績）で割った「1回あたりのコスト」が安い順です。
+      おサイフケータイ（FeliCa）対応・国内公式販売中の現行スマホ全機種を、メーカー公式価格 ÷ OSアップデート回数（1回あたりのコスト）が安い順にまとめた一覧です。
     </p>
 
     <div id="budgetFilterGroup" class="budget-filters">
@@ -497,20 +843,47 @@
       <button class="filter-btn" onclick="filterBudget('over100', this)">10万円超</button>
     </div>
 
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th style="width:72px;">順位</th>
-            <th>機種名</th>
-            <th>メーカー</th>
-            <th>公式価格(最小容量)</th>
-            <th>OS更新(保証/実績)</th>
-            <th>1回(1年)あたり</th>
-          </tr>
-        </thead>
-        <tbody id="rankingBody"></tbody>
-      </table>
+    <div class="ranking-controls">
+      <select id="makerFilter" class="control-select" aria-label="メーカー絞り込み" onchange="onRankingControlChange()">
+        <option value="all">すべてのメーカー</option>
+      </select>
+      <select id="sortSelect" class="control-select" aria-label="並び替え" onchange="onRankingControlChange()">
+        <option value="unit_asc">1回あたり単価が安い順</option>
+        <option value="price_asc">公式価格が安い順</option>
+        <option value="price_desc">公式価格が高い順</option>
+        <option value="updates_desc">OS更新回数が多い順</option>
+      </select>
+      <label class="control-check">
+        <input type="checkbox" id="excludeFold" onchange="onRankingControlChange()" />
+        折りたたみ機を除外
+      </label>
+    </div>
+
+    <div class="table-scroll-container" data-scroll-table>
+      <div class="scroll-hint-bar">
+        <span class="scroll-hint-text">← 横にスクロールできます →</span>
+        <span class="scroll-arrow-group">
+          <button type="button" class="scroll-arrow-btn" data-scroll-dir="left" aria-label="左へスクロール" onclick="scrollTableBy(this, -220)">◀</button>
+          <button type="button" class="scroll-arrow-btn" data-scroll-dir="right" aria-label="右へスクロール" onclick="scrollTableBy(this, 220)">▶</button>
+        </span>
+      </div>
+      <div class="table-viewport">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:72px;">順位</th>
+                <th>機種名</th>
+                <th>メーカー</th>
+                <th>公式価格(最小容量)</th>
+                <th>OS更新(保証/実績)</th>
+                <th>1回(1年)あたり</th>
+              </tr>
+            </thead>
+            <tbody id="rankingBody"></tbody>
+          </table>
+        </div>
+      </div>
     </div>
 
     <div class="notes">
@@ -518,30 +891,41 @@
       <ul>
         <li>すべて<strong>おサイフケータイ（FeliCa）対応</strong>かつメーカー公式オンラインストア販売中の現行スマートフォンを対象とし、最小容量モデルの税込公式価格で算出しています。</li>
         <li>最低保証表記または回数非公表のメーカーは、直近世代の更新実績に基づき補正しています（Apple：<strong>7回実績</strong>／OPPO Reno A系：<strong>2回実績</strong>／OPPO Find X系：<strong>4回実績</strong>／Xiaomiフラッグシップ：<strong>5回実績</strong>）。</li>
-        <li>ワースト側は高価格な折りたたみスマホや超高耐久・国産フラッグシップ機が中心であり、カメラや独自機能などハードウェア価値は計算に含めていません。</li>
+        <li>下位には高価格な折りたたみスマホや超高耐久・国産フラッグシップ機が多くなりますが、カメラや独自機能などハードウェア価値は計算に含めていません。</li>
       </ul>
     </div>
   </section>
 
-  <!-- 4. メーカー別：平均OSアップデート期間 比較表 -->
+  <!-- 5. メーカー別：平均OSアップデート期間 比較表 -->
   <section class="card" id="makerAvgSection">
-    <h2>4. メーカー別：現行スマホの平均OSアップデート期間</h2>
+    <h2>5. メーカー別：現行スマホの平均OSアップデート期間</h2>
     <p style="font-size:0.86rem; color:var(--muted); margin:0 0 12px;">
       おサイフケータイ対応・国内公式販売中の現行スマートフォンをメーカーごとに集計した平均OS更新期間（保証値または最新実績ベース）です。
     </p>
 
-    <div class="table-wrap">
-      <table class="maker-table">
-        <thead>
-          <tr>
-            <th style="width:68px;">順位</th>
-            <th>メーカー</th>
-            <th>平均OS更新期間</th>
-            <th>集計対象の現行スマホと各回数（年数）</th>
-          </tr>
-        </thead>
-        <tbody id="makerAvgBody"></tbody>
-      </table>
+    <div class="table-scroll-container" data-scroll-table>
+      <div class="scroll-hint-bar">
+        <span class="scroll-hint-text">← 横にスクロールできます →</span>
+        <span class="scroll-arrow-group">
+          <button type="button" class="scroll-arrow-btn" data-scroll-dir="left" aria-label="左へスクロール" onclick="scrollTableBy(this, -220)">◀</button>
+          <button type="button" class="scroll-arrow-btn" data-scroll-dir="right" aria-label="右へスクロール" onclick="scrollTableBy(this, 220)">▶</button>
+        </span>
+      </div>
+      <div class="table-viewport">
+        <div class="table-wrap">
+          <table class="maker-table">
+            <thead>
+              <tr>
+                <th style="width:68px;">順位</th>
+                <th>メーカー</th>
+                <th>平均OS更新期間</th>
+                <th>集計対象の現行スマホと各回数（年数）</th>
+              </tr>
+            </thead>
+            <tbody id="makerAvgBody"></tbody>
+          </table>
+        </div>
+      </div>
     </div>
 
     <div class="notes">
@@ -555,66 +939,88 @@
 </main>
 
 <script>
-  const LATEST_OS = {
-    android: {
-      version: "Android 17",
-      apiLevel: 37,
-      releaseDate: "2026年6月16日配信"
-    },
-    ios: {
-      version: "iOS 27.3.1",
-      releaseDate: "2026年12月22日配信"
-    }
-  };
-
   const SESSION_KEYS = {
     query: "os_diag_session_query_v1",
     selected: "os_diag_session_selected_v1"
   };
 
+  let DATA_UPDATED_AT = "";
+  let LATEST_OS = {
+    android: { version: "Android 17", apiLevel: 37, releaseDate: "" },
+    ios: { version: "iOS 27.3.1", releaseDate: "" }
+  };
+  let CURRENT_MODELS = [];
+  let RANKING_ALL = [];
+  let MAKER_AVG_LIST = [];
+
   let DEVICE_DB = [];
   let isDbLoaded = false;
   let lastDiagnosedDevice = null;
+  let expandedDeviceId = null;
 
-  const BEST_10 = [
-    { rank: "1位", name: "Google Pixel 10a", maker: "Google", price: 92800, updates: "7年間（保証）", unit: "約13,257円", badge: "rank-1" },
-    { rank: "2位", name: "Galaxy A57 5G", maker: "Samsung", price: 79800, updates: "最大6世代（保証）", unit: "13,300円", badge: "rank-2" },
-    { rank: "3位", name: "Nothing Phone (3a) Lite", maker: "Nothing", price: 42800, updates: "3年間（保証）", unit: "約14,267円", badge: "rank-3" },
-    { rank: "4位", name: "REDMI Note 15 Pro 5G", maker: "Xiaomi", price: 67980, updates: "最大4回（保証）", unit: "16,995円", badge: "" },
-    { rank: "5位", name: "iPhone 17e", maker: "Apple", price: 124800, updates: "7回（最新実績）", unit: "約17,829円", badge: "" },
-    { rank: "6位", name: "Google Pixel 11", maker: "Google", price: 136800, updates: "7年間（保証）", unit: "約19,543円", badge: "" },
-    { rank: "7位", name: "Nothing Phone (4a)", maker: "Nothing", price: 58800, updates: "3年間（保証）", unit: "19,600円", badge: "" },
-    { rank: "8位", name: "motorola edge 60", maker: "Motorola", price: 59800, updates: "最大3回（保証）", unit: "約19,933円", badge: "" },
-    { rank: "8位", name: "Nothing Phone (4b)", maker: "Nothing", price: 59800, updates: "3年間（保証）", unit: "約19,933円", badge: "" },
-    { rank: "10位", name: "Galaxy S26", maker: "Samsung", price: 155800, updates: "最大7世代（保証）", unit: "約22,257円", badge: "" }
-  ];
+  function formatUnitPrice(price, count) {
+    if (price % count === 0) {
+      return `${(price / count).toLocaleString()}円`;
+    }
+    return `約${Math.round(price / count).toLocaleString()}円`;
+  }
 
-  const WORST_10 = [
-    { rank: "W1位", name: "motorola razr 60 ultra", fold: true, maker: "Motorola", price: 199800, updates: "最大3回（保証）", unit: "66,600円" },
-    { rank: "W2位", name: "TORQUE G07", fold: false, maker: "京セラ", price: 131800, updates: "最大2回（保証）", unit: "65,900円" },
-    { rank: "W3位", name: "Xperia 1 VIII", fold: false, maker: "Sony", price: 235400, updates: "最大4回（保証）", unit: "58,850円" },
-    { rank: "W4位", name: "AQUOS R11", fold: false, maker: "SHARP", price: 163900, updates: "最大3回（保証）", unit: "約54,633円" },
-    { rank: "W5位", name: "iPhone Duo", fold: true, maker: "Apple", price: 364800, updates: "7回（最新実績）", unit: "約52,114円" },
-    { rank: "W6位", name: "Xiaomi 18 Pro Max", fold: false, maker: "Xiaomi", price: 239800, updates: "5回（実績）", unit: "47,960円" },
-    { rank: "W7位", name: "OPPO Find X10", fold: false, maker: "OPPO", price: 179800, updates: "4回（最新実績）", unit: "44,950円" },
-    { rank: "W8位", name: "OPPO Reno16 5G", fold: false, maker: "OPPO", price: 89800, updates: "2回（最新実績）", unit: "44,900円" },
-    { rank: "W9位", name: "Galaxy Z Fold8 Ultra", fold: true, maker: "Samsung", price: 296780, updates: "最大7世代（保証）", unit: "約42,397円" },
-    { rank: "W10位", name: "Google Pixel 11 Pro Fold", fold: true, maker: "Google", price: 279900, updates: "7年間（保証）", unit: "約39,986円" }
-  ];
+  function formatDateJp(isoDate) {
+    if (!isoDate) return "";
+    const m = isoDate.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+    if (!m) return isoDate;
+    return `${m[1]}年${Number(m[2])}月${Number(m[3])}日`;
+  }
 
-  const MAKER_AVG_LIST = [
-    { rank: "1位", maker: "Google", avg: "7.0年", tier: "avg-strong", models: "Pixel 10a（7年）、Pixel 11（7年）、Pixel 11 Pro Fold（7年）" },
-    { rank: "1位", maker: "Apple", avg: "約7.0年（実績）", tier: "avg-strong", models: "iPhone 17e（7回目安）、iPhone 18 Pro Max（7回目安）、iPhone Duo（7回目安）" },
-    { rank: "3位", maker: "Samsung", avg: "約6.8世代", tier: "avg-strong", models: "Galaxy S26（7）、Z Flip8（7）、Z Fold8（7）、Z Fold8 Ultra（7）、A57 5G（6）" },
-    { rank: "4位", maker: "Xiaomi", avg: "約4.5回", tier: "avg-mid", models: "REDMI Note 15 Pro 5G（4回）、Xiaomi 17T（4回）、Xiaomi 18 Pro Max（5回実績）" },
-    { rank: "5位", maker: "Sony", avg: "4.0回", tier: "avg-mid", models: "Xperia 1 VIII（4回）、Xperia 10 VIII（4回）" },
-    { rank: "6位", maker: "Motorola", avg: "約3.3回", tier: "avg-mid", models: "edge 60（3）、edge 70 fusion（3）、razr 60 ultra（3）、signature（7）、moto g37j（1）" },
-    { rank: "7位", maker: "Nothing", avg: "3.0年", tier: "avg-mid", models: "Phone (3a) Lite（3）、Phone (4a)（3）、Phone (4b)（3）、Phone (4a) Pro（3）" },
-    { rank: "7位", maker: "FCNT", avg: "3.0回", tier: "avg-mid", models: "arrows Alpha2（3回）、arrows Alpha（3回）" },
-    { rank: "7位", maker: "SHARP", avg: "3.0回", tier: "avg-mid", models: "AQUOS sense11（4回）、AQUOS R11（3回）、AQUOS wish6（2回）" },
-    { rank: "7位", maker: "OPPO", avg: "約3.0回（実績）", tier: "avg-mid", models: "Reno15 A（2回実績）、Reno16 5G（2回実績）、Find X9（4回実績）、Find X10（4回実績）" },
-    { rank: "11位", maker: "京セラ", avg: "2.0回", tier: "avg-low", models: "TORQUE G07（2回）" }
-  ];
+  function buildRankingList(models) {
+    const sorted = [...models]
+      .map(item => ({
+        ...item,
+        unitValue: item.price / item.updateCount,
+        unit: formatUnitPrice(item.price, item.updateCount)
+      }))
+      .sort((a, b) => a.unitValue - b.unitValue);
+
+    let lastVal = null;
+    let lastRankNum = 0;
+    return sorted.map((item, idx) => {
+      const rankNum = (lastVal !== null && Math.abs(item.unitValue - lastVal) < 1e-6) ? lastRankNum : idx + 1;
+      lastVal = item.unitValue;
+      lastRankNum = rankNum;
+      const badge = rankNum === 1 ? "rank-1" : rankNum === 2 ? "rank-2" : rankNum === 3 ? "rank-3" : "";
+      return {
+        ...item,
+        rank: `${rankNum}位`,
+        badge
+      };
+    });
+  }
+
+  async function loadRankingData() {
+    try {
+      const res = await fetch("./ranking.json", { cache: "no-cache" });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      if (!data || !Array.isArray(data.currentModels)) throw new Error("Invalid ranking JSON");
+
+      DATA_UPDATED_AT = data.updatedAt || "";
+      if (data.latestOS) LATEST_OS = data.latestOS;
+      CURRENT_MODELS = data.currentModels;
+      RANKING_ALL = buildRankingList(CURRENT_MODELS);
+      MAKER_AVG_LIST = Array.isArray(data.makerAvgList) ? data.makerAvgList : [];
+
+      renderLatestOsInfo();
+      populateMakerFilter();
+      renderRankingTable();
+      renderMakerAvgTable();
+      if (expandedDeviceId) {
+        showDiagnosis(expandedDeviceId, { persist: false });
+      }
+    } catch (err) {
+      document.getElementById("rankingBody").innerHTML =
+        `<tr><td colspan="6" style="color:#991b1b; background:#fef2f2;">ランキングデータ（<code>ranking.json</code>）の読み込みに失敗しました。同じフォルダに <code>ranking.json</code> が配置されているか確認してください。</td></tr>`;
+    }
+  }
 
   async function loadDeviceDatabase() {
     try {
@@ -669,10 +1075,7 @@
       if (savedSelected && DEVICE_DB.some(item => item.name === savedSelected)) {
         showDiagnosis(savedSelected, { persist: false });
       } else {
-        lastDiagnosedDevice = null;
-        const panel = document.getElementById("diagnosticResult");
-        panel.style.display = "none";
-        panel.innerHTML = "";
+        closeDiagnosis({ persist: false });
       }
     } catch (e) {}
   }
@@ -686,6 +1089,7 @@
       const hit = DEVICE_DB.find(d => d.id === modelId);
       if (!hit) return false;
 
+      switchDiagMode("model");
       const input = document.getElementById("modelSearch");
       input.value = hit.name;
       renderSearchList(hit.name, { persist: true });
@@ -699,9 +1103,13 @@
   function renderLatestOsInfo() {
     const androidBadge = document.getElementById("latestAndroidBadge");
     const iosBadge = document.getElementById("latestIosBadge");
+    const updatedBadge = document.getElementById("updatedAtBadge");
 
     androidBadge.textContent = `最新Android：${LATEST_OS.android.version}（${LATEST_OS.android.releaseDate}）`;
     iosBadge.textContent = `最新iOS：${LATEST_OS.ios.version}（${LATEST_OS.ios.releaseDate}）`;
+    if (updatedBadge && DATA_UPDATED_AT) {
+      updatedBadge.textContent = `データ基準日：${formatDateJp(DATA_UPDATED_AT)}`;
+    }
   }
 
   function getShareUrl(device) {
@@ -806,6 +1214,173 @@
     return `<span class="badge badge-red">赤：サポート終了</span>`;
   }
 
+  function getReferenceYearDecimal() {
+    const m = (DATA_UPDATED_AT || "2026-12-23").match(/^(\d{4})-(\d{1,2})/);
+    if (!m) return 2026.95;
+    return Number(m[1]) + (Number(m[2]) - 0.5) / 12;
+  }
+
+  function estimateRemainingSupport(d) {
+    if (d.status === "red" || (d.secEnd && d.secEnd.includes("終了済み"))) {
+      return { label: "サポート終了済み", pct: 0, tone: "red" };
+    }
+
+    const ref = getReferenceYearDecimal();
+    const sec = d.secEnd || "";
+    const yearMatches = [...sec.matchAll(/(20\d{2})年(?:(\d{1,2})月)?/g)];
+    let endDecimal = null;
+
+    if (yearMatches.length > 0) {
+      const last = yearMatches[yearMatches.length - 1];
+      const y = Number(last[1]);
+      let month = last[2] ? Number(last[2]) : 6;
+      if (!last[2]) {
+        if (sec.includes("春")) month = 4;
+        else if (sec.includes("秋")) month = 10;
+        else if (sec.includes("以降")) month = 12;
+      }
+      endDecimal = y + (month - 0.5) / 12;
+    } else {
+      const durMatch = sec.match(/(\d+)\s*年/);
+      const relMatch = (d.release || "").match(/(20\d{2})/);
+      if (durMatch && relMatch) {
+        endDecimal = Number(relMatch[1]) + Number(durMatch[1]) + 0.5;
+      }
+    }
+
+    if (endDecimal === null) {
+      return {
+        label: d.status === "yellow" ? "残期間わずか（セキュリティのみ）" : "サポート継続中",
+        pct: d.status === "yellow" ? 18 : 50,
+        tone: d.status
+      };
+    }
+
+    const diff = endDecimal - ref;
+    if (diff <= 0.5) {
+      return { label: "残り半年未満（満了間近）", pct: 10, tone: "yellow" };
+    }
+    if (diff < 1.5) {
+      return { label: "残り約1年", pct: 22, tone: d.status === "yellow" ? "yellow" : "green" };
+    }
+    const years = Math.round(diff);
+    const pct = Math.min(100, Math.max(18, Math.round((diff / 7) * 100)));
+    const suffix = sec.includes("以降") ? "以上" : "";
+    return {
+      label: `残り約${years}年${suffix}`,
+      pct,
+      tone: d.status === "yellow" ? "yellow" : "green"
+    };
+  }
+
+  function buildRecommendationHtml(d) {
+    if (d.status === "green" || RANKING_ALL.length === 0) return "";
+    const sameMaker = RANKING_ALL.filter(m => m.maker === d.maker).slice(0, 3);
+    const picks = sameMaker.length > 0 ? sameMaker : RANKING_ALL.slice(0, 3);
+    const title = sameMaker.length > 0
+      ? `同じ ${d.maker} の現行・おすすめ後継候補（FeliCa対応）`
+      : `長く使える現行コスパ上位モデル（FeliCa対応）`;
+
+    return `
+      <div class="reco-box">
+        <div class="reco-title">${title}</div>
+        <div class="reco-list">
+          ${picks.map(m => `
+            <div class="reco-item">
+              <div>
+                <strong>${m.name}</strong>${m.fold ? `<span class="tag-fold">折りたたみ</span>` : ""}
+                <div class="reco-meta">${m.maker} / ${m.price.toLocaleString()}円 / ${m.updates}</div>
+              </div>
+              <div class="reco-unit">1回あたり ${m.unit}</div>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+    `;
+  }
+
+  function buildDiagnosisInnerHtml(d) {
+    let headline = "";
+    let cta = "";
+    if (d.status === "green") {
+      headline = `【緑判定】${d.name} は安心して使い続けられます`;
+    } else if (d.status === "yellow") {
+      headline = `【黄判定】${d.name} はOS更新が終了（または終了間近）です`;
+      cta = `<a href="#rankingSection" class="cta-jump">▶ 現行スマホのコスパランキングを見る</a>`;
+    } else {
+      headline = `【赤判定】${d.name} はサポートが終了しています（買い替え推奨）`;
+      cta = `<a href="#rankingSection" class="cta-jump">▶ 今買うならどれ？現行スマホのコスパランキングを見る</a>`;
+    }
+
+    const remain = estimateRemainingSupport(d);
+    const remainHtml = `
+      <div class="remain-box">
+        <span class="remain-pill remain-${remain.tone}">${remain.label}</span>
+        <div class="remain-track" aria-hidden="true">
+          <div class="remain-fill remain-fill-${remain.tone}" style="width:${remain.pct}%;"></div>
+        </div>
+        <span style="font-size:0.78rem; color:var(--muted);">セキュリティ更新目安</span>
+      </div>
+    `;
+
+    const recoHtml = buildRecommendationHtml(d);
+
+    return `
+      <div class="result-title">${headline}</div>
+      <p style="margin:0 0 8px; font-size:0.92rem;">${d.note}</p>
+      ${remainHtml}
+      <div class="result-grid">
+        <div><strong>現在のOS：</strong>${d.currentOS}</div>
+        <div><strong>発売時期：</strong>${d.release}</div>
+        <div><strong>初期OS：</strong>${d.initialOS}</div>
+        <div><strong>OSアップデート：</strong>${d.osEnd}</div>
+        <div><strong>セキュリティ更新：</strong>${d.secEnd}</div>
+      </div>
+      ${recoHtml}
+      <div class="result-actions">
+        <button type="button" class="share-btn share-btn-x" onclick="shareDiagnosisToX()">𝕏 でポスト</button>
+        <button type="button" class="share-btn" onclick="shareDiagnosisNative()">SNS・LINEで共有</button>
+        <button type="button" class="share-btn" onclick="copyDiagnosisText()">結果とURLをコピー</button>
+        ${cta}
+      </div>
+      <div id="diagShareFeedback" class="share-feedback" style="margin-top:6px;"></div>
+    `;
+  }
+
+  function buildInlineResultHtml(d) {
+    return `<div class="result-panel inline-result-panel result-${d.status}">${buildDiagnosisInnerHtml(d)}</div>`;
+  }
+
+  function clearFallbackResultPanel() {
+    const panel = document.getElementById("diagnosticResult");
+    if (panel) {
+      panel.style.display = "none";
+      panel.innerHTML = "";
+    }
+  }
+
+  function collapseAllInlineResults() {
+    const container = document.getElementById("searchResults");
+    if (!container) return;
+    container.querySelectorAll(".inline-result-panel").forEach(el => el.remove());
+    container.querySelectorAll(".model-item.is-open").forEach(el => {
+      el.classList.remove("is-open");
+      el.setAttribute("aria-expanded", "false");
+      const chevron = el.querySelector(".model-chevron");
+      if (chevron) chevron.textContent = "▼";
+    });
+  }
+
+  function closeDiagnosis(opts = { persist: true }) {
+    expandedDeviceId = null;
+    lastDiagnosedDevice = null;
+    collapseAllInlineResults();
+    clearFallbackResultPanel();
+    if (opts.persist) {
+      saveSessionState(undefined, "");
+    }
+  }
+
   function renderSearchList(query, opts = { persist: true }) {
     const container = document.getElementById("searchResults");
     const rawQuery = query;
@@ -819,6 +1394,9 @@
 
     if (!q) {
       container.innerHTML = "";
+      if (opts.persist) {
+        closeDiagnosis({ persist: true });
+      }
       return;
     }
     const hits = DEVICE_DB.filter(d => {
@@ -828,18 +1406,35 @@
       return normName.includes(q) || normMaker.includes(q) || normAliases.some(a => a.includes(q));
     });
     if (hits.length === 0) {
-      container.innerHTML = `<div style="font-size:0.86rem; color:var(--muted); padding:6px;">該当するスマホが見つかりません。メーカー名やシリーズ名（例：Xperia、iPhone 13、Galaxy S22、Pixel 7a）で検索してみてください。</div>`;
+      container.innerHTML = `<div style="font-size:0.86rem; color:var(--muted); padding:6px;">該当するスマホが見つかりません。メーカー名やシリーズ名（例：Xperia、iPhone 13、Galaxy S22、Pixel 7a）で検索するか、上の「OSバージョンから簡易診断」をお試しください。</div>`;
       return;
     }
-    container.innerHTML = hits.map(d => `
-      <div class="model-item" onclick="showDiagnosis('${d.name.replace(/'/g, "\\'")}')">
-        <div>
-          <strong>${d.name}</strong>
-          <div class="model-meta">${d.maker} / ${d.release}発売</div>
+
+    container.innerHTML = hits.map(d => {
+      const isOpen = expandedDeviceId === d.id;
+      return `
+        <div class="model-entry" data-model-id="${d.id}">
+          <div
+            class="model-item${isOpen ? " is-open" : ""}"
+            role="button"
+            tabindex="0"
+            aria-expanded="${isOpen ? "true" : "false"}"
+            onclick="toggleDiagnosis('${d.id}')"
+            onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); toggleDiagnosis('${d.id}'); }"
+          >
+            <div>
+              <strong>${d.name}</strong>
+              <div class="model-meta">${d.maker} / ${d.release}発売</div>
+            </div>
+            <div class="model-item-right">
+              ${statusBadge(d.status)}
+              <span class="model-chevron" aria-hidden="true">${isOpen ? "▲" : "▼"}</span>
+            </div>
+          </div>
+          ${isOpen ? buildInlineResultHtml(d) : ""}
         </div>
-        ${statusBadge(d.status)}
-      </div>
-    `).join("");
+      `;
+    }).join("");
   }
 
   function quickSearch(term) {
@@ -850,77 +1445,132 @@
     const hits = DEVICE_DB.filter(d =>
       normalizeStr(d.name).includes(normTerm) || normalizeStr(d.maker).includes(normTerm) || (d.aliases || []).some(a => normalizeStr(a).includes(normTerm))
     );
-    if (hits.length === 1) showDiagnosis(hits[0].name, { persist: true });
+    if (hits.length === 1) showDiagnosis(hits[0].id, { persist: true });
   }
 
-  function showDiagnosis(name, opts = { persist: true }) {
-    const d = DEVICE_DB.find(item => item.name === name);
+  function toggleDiagnosis(idOrName, opts = { persist: true }) {
+    const d = DEVICE_DB.find(item => item.id === idOrName || item.name === idOrName);
     if (!d) return;
 
+    if (expandedDeviceId === d.id) {
+      closeDiagnosis(opts);
+      return;
+    }
+    showDiagnosis(d.id, opts);
+  }
+
+  function showDiagnosis(idOrName, opts = { persist: true }) {
+    const d = DEVICE_DB.find(item => item.id === idOrName || item.name === idOrName);
+    if (!d) return;
+
+    expandedDeviceId = d.id;
     lastDiagnosedDevice = d;
 
     if (opts.persist) {
       saveSessionState(undefined, d.name);
     }
 
+    collapseAllInlineResults();
+
+    const entry = document.querySelector(`#searchResults .model-entry[data-model-id="${d.id}"]`);
+    if (entry) {
+      clearFallbackResultPanel();
+      const itemEl = entry.querySelector(".model-item");
+      if (itemEl) {
+        itemEl.classList.add("is-open");
+        itemEl.setAttribute("aria-expanded", "true");
+        const chevron = itemEl.querySelector(".model-chevron");
+        if (chevron) chevron.textContent = "▲";
+      }
+      entry.insertAdjacentHTML("beforeend", buildInlineResultHtml(d));
+      return;
+    }
+
     const panel = document.getElementById("diagnosticResult");
     panel.style.display = "block";
     panel.className = `result-panel result-${d.status}`;
+    panel.innerHTML = buildDiagnosisInnerHtml(d);
+  }
 
-    let headline = "";
-    let cta = "";
-    if (d.status === "green") {
-      headline = `【緑判定】${d.name} は安心して使い続けられます`;
-    } else if (d.status === "yellow") {
-      headline = `【黄判定】${d.name} はOS更新が終了（または終了間近）です`;
-      cta = `<a href="#rankingSection" class="cta-jump" onclick="switchRankingTab('best')">▶ 長く使える現行コスパスマホ TOP10 を見る</a>`;
+  /* 診断モード切替 & OSバージョン簡易診断 */
+  const OS_QUICK_PROFILES = {
+    android: [
+      { value: "17", label: "Android 17（最新）", status: "green", headline: "【緑判定】最新の Android 17 を利用中です", note: "最新のOS・セキュリティ保護が受けられる安全な状態です。定期的なセキュリティ更新の適用を続けてください。", action: `<a href="#updateGuideSection" class="cta-jump">▶ アップデート確認手順を見る</a>` },
+      { value: "16", label: "Android 16（1世代前）", status: "green", headline: "【緑判定】Android 16 は引き続き安全に利用できます", note: "最新から1世代前です。お使いの機種が Android 17 の配信対象になっている場合もあるため、システムアップデートを確認してみてください。", action: `<a href="#updateGuideSection" class="cta-jump">▶ OSアップデートのやり方を見る</a>` },
+      { value: "15", label: "Android 15（2世代前）", status: "yellow", headline: "【黄判定】Android 15（2世代前）です", note: "最新から2世代前です。セキュリティ更新が続いている機種もありますが、一部メーカーではOS更新が終了しています。更新が届いていないか確認し、機種名での詳細診断をおすすめします。", action: `<a href="#updateGuideSection" class="cta-jump">▶ アップデート手順を見る</a> <a href="#rankingSection" class="cta-jump">▶ 現行コスパランキングを見る</a>` },
+      { value: "14", label: "Android 14（3世代前）", status: "yellow", headline: "【黄判定】Android 14（3世代前）は更新終盤〜終了時期です", note: "多くの機種でOSメジャー更新が終了し、セキュリティ更新のみ（または終了間近）の段階です。決済・バンキングアプリを利用する場合は買い替え検討時期です。", action: `<a href="#rankingSection" class="cta-jump">▶ 現行コスパランキングを見る</a>` },
+      { value: "13", label: "Android 13（4世代前）", status: "red", headline: "【赤判定】Android 13（4世代前）はサポート終了機種が大半です", note: "セキュリティパッチの提供が終了している端末が多く、脆弱性リスクが高まっています。早めの買い替えをおすすめします。", action: `<a href="#rankingSection" class="cta-jump">▶ 買い替え候補（コスパランキング）を見る</a>` },
+      { value: "12", label: "Android 12 以前（5世代以上前）", status: "red", headline: "【赤判定】Android 12 以前はサポート終了しています", note: "OS・セキュリティ更新ともに終了しており、主要アプリの非対応化やセキュリティリスクが高い状態です。早めの買い替えを強く推奨します。", action: `<a href="#rankingSection" class="cta-jump">▶ 買い替え候補（コスパランキング）を見る</a>` }
+    ],
+    ios: [
+      { value: "27", label: "iOS 27（最新）", status: "green", headline: "【緑判定】最新の iOS 27 を利用中です", note: "最新のOS・セキュリティ保護が有効です。マイナーアップデート（27.x）が届いたら随時適用して安心を保ちましょう。", action: `<a href="#updateGuideSection" class="cta-jump">▶ アップデート手順を見る</a>` },
+      { value: "26", label: "iOS 26（1世代前）", status: "green", headline: "【緑判定】iOS 26 は最新 iOS 27 への更新が可能です", note: "iOS 26 対応機種は最新 iOS 27 へアップデートできる可能性が高いです。設定アプリからアップデートを確認してみてください。", action: `<a href="#updateGuideSection" class="cta-jump">▶ iPhoneのアップデート手順を見る</a>` },
+      { value: "18", label: "iOS 18（セキュリティ更新のみ）", status: "yellow", headline: "【黄判定】iOS 18 はセキュリティ更新のみの段階です", note: "最新 iOS 27 非対応の世代（iPhone XS / XR 等）でセキュリティ修正のみが提供されている状態です。アプリ非対応が増え始めるため買い替え検討時期です。", action: `<a href="#rankingSection" class="cta-jump">▶ 現行コスパランキングを見る</a>` },
+      { value: "17", label: "iOS 17 / 16 以前（サポート終了）", status: "red", headline: "【赤判定】iOS 17 以前はセキュリティサポートが終了しています", note: "Appleのセキュリティアップデート対象外となっている可能性が高く、ネットバンキングや決済利用にはリスクがあります。早めの買い替えを推奨します。", action: `<a href="#rankingSection" class="cta-jump">▶ 買い替え候補（コスパランキング）を見る</a>` }
+    ]
+  };
+
+  function switchDiagMode(mode) {
+    const modelPane = document.getElementById("diagModelPane");
+    const osPane = document.getElementById("diagOsPane");
+    const modelBtn = document.getElementById("modeModelBtn");
+    const osBtn = document.getElementById("modeOsBtn");
+
+    if (mode === "os") {
+      modelPane.style.display = "none";
+      osPane.style.display = "block";
+      modelBtn.classList.remove("active");
+      modelBtn.setAttribute("aria-selected", "false");
+      osBtn.classList.add("active");
+      osBtn.setAttribute("aria-selected", "true");
+      runOsQuickDiagnosis();
     } else {
-      headline = `【赤判定】${d.name} はサポートが終了しています（買い替え推奨）`;
-      cta = `<a href="#rankingSection" class="cta-jump" onclick="switchRankingTab('best')">▶ 今買うならどれ？コスパ BEST 10 を確認する</a>`;
+      modelPane.style.display = "block";
+      osPane.style.display = "none";
+      modelBtn.classList.add("active");
+      modelBtn.setAttribute("aria-selected", "true");
+      osBtn.classList.remove("active");
+      osBtn.setAttribute("aria-selected", "false");
     }
+  }
 
+  function populateOsVersions() {
+    const osType = document.getElementById("osTypeSelect").value;
+    const versionSelect = document.getElementById("osVersionSelect");
+    const list = OS_QUICK_PROFILES[osType] || [];
+    versionSelect.innerHTML = list.map(item => `<option value="${item.value}">${item.label}</option>`).join("");
+    runOsQuickDiagnosis();
+  }
+
+  function runOsQuickDiagnosis() {
+    const osType = document.getElementById("osTypeSelect").value;
+    const ver = document.getElementById("osVersionSelect").value;
+    const list = OS_QUICK_PROFILES[osType] || [];
+    const hit = list.find(item => item.value === ver);
+    const panel = document.getElementById("osQuickResult");
+    if (!hit || !panel) return;
+
+    panel.style.display = "block";
+    panel.className = `result-panel result-${hit.status}`;
     panel.innerHTML = `
-      <div class="result-title">${headline}</div>
-      <p style="margin:0 0 8px; font-size:0.92rem;">${d.note}</p>
-      <div class="result-grid">
-        <div><strong>現在のOS：</strong>${d.currentOS}</div>
-        <div><strong>発売時期：</strong>${d.release}</div>
-        <div><strong>初期OS：</strong>${d.initialOS}</div>
-        <div><strong>OSアップデート：</strong>${d.osEnd}</div>
-        <div><strong>セキュリティ更新：</strong>${d.secEnd}</div>
-      </div>
-      <div class="result-actions">
-        <button type="button" class="share-btn share-btn-x" onclick="shareDiagnosisToX()">𝕏 でポスト</button>
-        <button type="button" class="share-btn" onclick="shareDiagnosisNative()">SNS・LINEで共有</button>
-        <button type="button" class="share-btn" onclick="copyDiagnosisText()">結果とURLをコピー</button>
-        ${cta}
-      </div>
-      <div id="diagShareFeedback" class="share-feedback" style="margin-top:6px;"></div>
+      <div class="result-title">${hit.headline}</div>
+      <p style="margin:0 0 10px; font-size:0.92rem;">${hit.note}</p>
+      <div class="result-actions">${hit.action}</div>
     `;
   }
 
-  let currentTab = "best";
+  /* ランキング絞り込み・並び替え */
   let currentBudget = "all";
+  let currentMaker = "all";
+  let currentSort = "unit_asc";
+  let excludeFold = false;
 
-  function switchRankingTab(tab) {
-    currentTab = tab;
-    const tabBest = document.getElementById("tabBest");
-    const tabWorst = document.getElementById("tabWorst");
-    const budgetGroup = document.getElementById("budgetFilterGroup");
-    const desc = document.getElementById("rankingDesc");
-
-    if (tab === "best") {
-      tabBest.className = "tab-btn active-best";
-      tabWorst.className = "tab-btn";
-      budgetGroup.style.display = "flex";
-      desc.textContent = "メーカー公式価格をOSアップデート回数（保証または最新実績）で割った「1回あたりのコスト」が安い順です。";
-    } else {
-      tabBest.className = "tab-btn";
-      tabWorst.className = "tab-btn active-worst";
-      budgetGroup.style.display = "none";
-      desc.textContent = "メーカー公式価格をOSアップデート回数で割った「1回あたりのコスト」が高い順（参考）です。";
-    }
-    renderRankingTable();
+  function populateMakerFilter() {
+    const select = document.getElementById("makerFilter");
+    if (!select) return;
+    const makers = [...new Set(CURRENT_MODELS.map(m => m.maker))];
+    select.innerHTML = `<option value="all">すべてのメーカー</option>` +
+      makers.map(maker => `<option value="${maker}">${maker}</option>`).join("");
   }
 
   function filterBudget(budget, btn) {
@@ -930,40 +1580,60 @@
     renderRankingTable();
   }
 
+  function onRankingControlChange() {
+    const makerEl = document.getElementById("makerFilter");
+    const sortEl = document.getElementById("sortSelect");
+    const foldEl = document.getElementById("excludeFold");
+    if (makerEl) currentMaker = makerEl.value;
+    if (sortEl) currentSort = sortEl.value;
+    if (foldEl) excludeFold = foldEl.checked;
+    renderRankingTable();
+  }
+
   function renderRankingTable() {
     const tbody = document.getElementById("rankingBody");
-    if (currentTab === "best") {
-      const list = BEST_10.filter(item => {
-        if (currentBudget === "under50") return item.price <= 50000;
-        if (currentBudget === "under100") return item.price <= 100000;
-        if (currentBudget === "over100") return item.price > 100000;
-        return true;
-      });
-      tbody.innerHTML = list.map(item => `
-        <tr>
-          <td><span class="rank-num ${item.badge}">${item.rank}</span></td>
-          <td><strong>${item.name}</strong></td>
-          <td>${item.maker}</td>
-          <td>${item.price.toLocaleString()}円</td>
-          <td>${item.updates}</td>
-          <td class="unit-price unit-best">${item.unit}</td>
-        </tr>
-      `).join("");
-    } else {
-      tbody.innerHTML = WORST_10.map(item => `
-        <tr>
-          <td><span class="rank-num rank-worst">${item.rank}</span></td>
-          <td>
-            <strong>${item.name}</strong>
-            ${item.fold ? `<span class="tag-fold">折りたたみ</span>` : ""}
-          </td>
-          <td>${item.maker}</td>
-          <td>${item.price.toLocaleString()}円</td>
-          <td>${item.updates}</td>
-          <td class="unit-price unit-worst">${item.unit}</td>
-        </tr>
-      `).join("");
+    const countEl = document.getElementById("rankingCount");
+    const list = RANKING_ALL.filter(item => {
+      if (currentBudget === "under50" && item.price > 50000) return false;
+      if (currentBudget === "under100" && item.price > 100000) return false;
+      if (currentBudget === "over100" && item.price <= 100000) return false;
+      if (currentMaker !== "all" && item.maker !== currentMaker) return false;
+      if (excludeFold && item.fold) return false;
+      return true;
+    }).sort((a, b) => {
+      if (currentSort === "price_asc") return a.price - b.price || a.unitValue - b.unitValue;
+      if (currentSort === "price_desc") return b.price - a.price || a.unitValue - b.unitValue;
+      if (currentSort === "updates_desc") return b.updateCount - a.updateCount || a.unitValue - b.unitValue;
+      return a.unitValue - b.unitValue;
+    });
+
+    if (countEl) {
+      const isFiltered = currentBudget !== "all" || currentMaker !== "all" || excludeFold;
+      countEl.textContent = !isFiltered
+        ? `全${list.length}機種`
+        : `${list.length}機種 / 全${RANKING_ALL.length}機種`;
     }
+
+    if (list.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="6" style="color:var(--muted); text-align:center; padding:18px;">条件に一致する機種がありません。絞り込み条件を変更してみてください。</td></tr>`;
+      updateAllTableScrollStates();
+      return;
+    }
+
+    tbody.innerHTML = list.map(item => `
+      <tr>
+        <td><span class="rank-num ${item.badge}">${item.rank}</span></td>
+        <td>
+          <strong>${item.name}</strong>
+          ${item.fold ? `<span class="tag-fold">折りたたみ</span>` : ""}
+        </td>
+        <td>${item.maker}</td>
+        <td>${item.price.toLocaleString()}円</td>
+        <td>${item.updates}</td>
+        <td class="unit-price unit-best">${item.unit}</td>
+      </tr>
+    `).join("");
+    updateAllTableScrollStates();
   }
 
   function renderMakerAvgTable() {
@@ -976,6 +1646,49 @@
         <td class="model-list-sub">${row.models}</td>
       </tr>
     `).join("");
+    updateAllTableScrollStates();
+  }
+
+  function updateTableScrollState(container) {
+    if (!container) return;
+    const wrap = container.querySelector(".table-wrap");
+    if (!wrap) return;
+
+    const maxScroll = wrap.scrollWidth - wrap.clientWidth;
+    const isScrollable = maxScroll > 2;
+    const canLeft = isScrollable && wrap.scrollLeft > 2;
+    const canRight = isScrollable && wrap.scrollLeft < maxScroll - 2;
+
+    container.classList.toggle("is-scrollable", isScrollable);
+    container.classList.toggle("can-scroll-left", canLeft);
+    container.classList.toggle("can-scroll-right", canRight);
+
+    const leftBtn = container.querySelector('[data-scroll-dir="left"]');
+    const rightBtn = container.querySelector('[data-scroll-dir="right"]');
+    if (leftBtn) leftBtn.disabled = !canLeft;
+    if (rightBtn) rightBtn.disabled = !canRight;
+  }
+
+  function updateAllTableScrollStates() {
+    document.querySelectorAll("[data-scroll-table]").forEach(updateTableScrollState);
+  }
+
+  function initTableScrollIndicators() {
+    document.querySelectorAll("[data-scroll-table]").forEach(container => {
+      const wrap = container.querySelector(".table-wrap");
+      if (!wrap) return;
+      wrap.addEventListener("scroll", () => updateTableScrollState(container), { passive: true });
+      updateTableScrollState(container);
+    });
+    window.addEventListener("resize", updateAllTableScrollStates, { passive: true });
+  }
+
+  function scrollTableBy(btn, delta) {
+    const container = btn.closest("[data-scroll-table]");
+    if (!container) return;
+    const wrap = container.querySelector(".table-wrap");
+    if (!wrap) return;
+    wrap.scrollBy({ left: delta, behavior: "smooth" });
   }
 
   document.getElementById("modelSearch").addEventListener("input", (e) => {
@@ -988,10 +1701,9 @@
     }
   });
 
-  renderLatestOsInfo();
-  renderRankingTable();
-  renderMakerAvgTable();
-  loadDeviceDatabase();
+  initTableScrollIndicators();
+  populateOsVersions();
+  Promise.all([loadRankingData(), loadDeviceDatabase()]);
 </script>
 
 </body>

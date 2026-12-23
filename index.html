@@ -196,16 +196,54 @@
       color: var(--text);
       font-size: 0.88rem;
     }
+    .result-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+    }
     .cta-jump {
       display: inline-block;
-      margin-top: 10px;
       background: #0f172a;
       color: #fff;
       text-decoration: none;
-      padding: 10px 16px;
+      padding: 9px 14px;
       border-radius: 8px;
-      font-size: 0.88rem;
+      font-size: 0.85rem;
       font-weight: 700;
+    }
+    .share-btn {
+      border: 1px solid rgba(15, 23, 42, 0.18);
+      background: #ffffff;
+      color: #0f172a;
+      padding: 9px 13px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.15s, transform 0.1s;
+    }
+    .share-btn:hover {
+      background: #f1f5f9;
+      transform: translateY(-1px);
+    }
+    .share-btn-x {
+      background: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
+    }
+    .share-btn-x:hover {
+      background: #1e293b;
+    }
+    .share-feedback {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #0f172a;
+      min-height: 1.2em;
     }
 
     /* アコーディオン（メーカー別確認手順） */
@@ -512,7 +550,6 @@
 </main>
 
 <script>
-  // 現在配信中の最新スマホOS情報（Android / iOS）
   const LATEST_OS = {
     android: {
       version: "Android 17",
@@ -525,11 +562,12 @@
     }
   };
 
-  // 同一セッション（タブ・戻り・再読み込み）内のみ保持し、新規ページ起動時はリセットするキー
   const SESSION_KEYS = {
     query: "os_diag_session_query_v1",
     selected: "os_diag_session_selected_v1"
   };
+
+  let lastDiagnosedDevice = null;
 
   function saveSessionState(queryVal, selectedName) {
     try {
@@ -543,9 +581,7 @@
           sessionStorage.removeItem(SESSION_KEYS.selected);
         }
       }
-    } catch (e) {
-      // ストレージ利用不可環境は無視
-    }
+    } catch (e) {}
   }
 
   function restoreSessionState() {
@@ -565,12 +601,29 @@
       if (savedSelected && DEVICE_DB.some(item => item.name === savedSelected)) {
         showDiagnosis(savedSelected, { persist: false });
       } else {
+        lastDiagnosedDevice = null;
         const panel = document.getElementById("diagnosticResult");
         panel.style.display = "none";
         panel.innerHTML = "";
       }
+    } catch (e) {}
+  }
+
+  function applyUrlParamDiagnosis() {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const modelId = params.get("m");
+      if (!modelId) return false;
+      const hit = DEVICE_DB.find(d => d.id === modelId);
+      if (!hit) return false;
+
+      const input = document.getElementById("modelSearch");
+      input.value = hit.name;
+      renderSearchList(hit.name, { persist: true });
+      showDiagnosis(hit.name, { persist: true });
+      return true;
     } catch (e) {
-      // ストレージ利用不可環境は無視
+      return false;
     }
   }
 
@@ -582,33 +635,32 @@
     iosBadge.textContent = `最新iOS：${LATEST_OS.ios.version}（${LATEST_OS.ios.releaseDate}）`;
   }
 
-  // 各機種ごとの配信状況（2026年12月時点の配信情報に基づく現在のOS）
   const DEVICE_DB = [
-    { name: "iPhone 17 / 17e / 17 Pro", aliases: ["iphone17", "17e", "17pro"], maker: "Apple", release: "2025〜2026年", initialOS: "iOS 26", currentOS: "iOS 27.3.1（配信中）", osEnd: "2032年頃予定", secEnd: "2033年以降予定", status: "green", note: "iOS 27.3.1 が配信対象です。今後も長期間安心して利用できます。" },
-    { name: "iPhone 15 / 15 Plus / 15 Pro", aliases: ["iphone15", "15plus", "15pro"], maker: "Apple", release: "2023年9月", initialOS: "iOS 17", currentOS: "iOS 27.3.1（配信中）", osEnd: "2030年頃予定", secEnd: "2031年以降予定", status: "green", note: "iOS 27.3.1 に対応しており、十分なサポート期間が残っています。" },
-    { name: "iPhone 13 / 13 mini", aliases: ["iphone13", "13mini"], maker: "Apple", release: "2021年9月", initialOS: "iOS 15", currentOS: "iOS 27.3.1（配信中）", osEnd: "2028年頃予定", secEnd: "2029年以降予定", status: "green", note: "iOS 27.3.1 の配信対象に含まれています。" },
-    { name: "iPhone 12 / 12 mini", aliases: ["iphone12", "12mini"], maker: "Apple", release: "2020年10月", initialOS: "iOS 14", currentOS: "iOS 27.3.1（配信中／終了接近）", osEnd: "2027年頃目安", secEnd: "2028年頃目安", status: "yellow", note: "iOS 27.3.1 に対応していますが、発売から6年が経過しOSサポート終了が近づいています。" },
-    { name: "iPhone 11 / SE (第2世代)", aliases: ["iphone11", "se2", "iphonese2"], maker: "Apple", release: "2019〜2020年", initialOS: "iOS 13", currentOS: "iOS 27.3.1（iOS 11以降対象）", osEnd: "2026年（iOS 27系が最終目安）", secEnd: "2027年頃目安", status: "yellow", note: "iOS 27.3.1 が提供されていますが、メジャーOS更新の最終盤です。" },
-    { name: "iPhone XS / XR / X / 8以前", aliases: ["iphonexs", "iphonexr", "iphonex", "iphone8"], maker: "Apple", release: "2017〜2018年以前", initialOS: "iOS 11〜12", currentOS: "iOS 27非対応（旧OS向けiOS 18.7.13等）", osEnd: "終了済み", secEnd: "終了済み", status: "red", note: "iOS 27系は非対応です（旧世代向けアップデート配信状況は機種により異なります）。早めの買い替えを推奨します。" },
+    { id: "iphone-17", name: "iPhone 17 / 17e / 17 Pro", aliases: ["iphone17", "17e", "17pro"], maker: "Apple", release: "2025〜2026年", initialOS: "iOS 26", currentOS: "iOS 27.3.1（配信中）", osEnd: "2032年頃予定", secEnd: "2033年以降予定", status: "green", note: "iOS 27.3.1 が配信対象です。今後も長期間安心して利用できます。" },
+    { id: "iphone-15", name: "iPhone 15 / 15 Plus / 15 Pro", aliases: ["iphone15", "15plus", "15pro"], maker: "Apple", release: "2023年9月", initialOS: "iOS 17", currentOS: "iOS 27.3.1（配信中）", osEnd: "2030年頃予定", secEnd: "2031年以降予定", status: "green", note: "iOS 27.3.1 に対応しており、十分なサポート期間が残っています。" },
+    { id: "iphone-13", name: "iPhone 13 / 13 mini", aliases: ["iphone13", "13mini"], maker: "Apple", release: "2021年9月", initialOS: "iOS 15", currentOS: "iOS 27.3.1（配信中）", osEnd: "2028年頃予定", secEnd: "2029年以降予定", status: "green", note: "iOS 27.3.1 の配信対象に含まれています。" },
+    { id: "iphone-12", name: "iPhone 12 / 12 mini", aliases: ["iphone12", "12mini"], maker: "Apple", release: "2020年10月", initialOS: "iOS 14", currentOS: "iOS 27.3.1（配信中／終了接近）", osEnd: "2027年頃目安", secEnd: "2028年頃目安", status: "yellow", note: "iOS 27.3.1 に対応していますが、発売から6年が経過しOSサポート終了が近づいています。" },
+    { id: "iphone-11", name: "iPhone 11 / SE (第2世代)", aliases: ["iphone11", "se2", "iphonese2"], maker: "Apple", release: "2019〜2020年", initialOS: "iOS 13", currentOS: "iOS 27.3.1（iOS 18.7.13系統も選択可）", osEnd: "2026年（iOS 27系が最終目安）", secEnd: "2027年頃目安", status: "yellow", note: "最新iOS 27.3.1に対応しつつ、iOS 18.7.13などの旧世代アップデートも並行提供される移行期・最終盤です。" },
+    { id: "iphone-xs-old", name: "iPhone XS / XR / X / 8以前", aliases: ["iphonexs", "iphonexr", "iphonex", "iphone8"], maker: "Apple", release: "2017〜2018年以前", initialOS: "iOS 11〜12", currentOS: "iOS 27非対応（iOS 18.7.13等の対応状況は要確認）", osEnd: "終了済み", secEnd: "終了済み", status: "red", note: "iOS 27系は非対応です。iOS 18.7.13等の旧世代向け配信状況は機種により異なるため、早めの買い替えもご検討ください。" },
 
-    { name: "Galaxy S26 / S26+ / S26 Ultra", aliases: ["galaxys26", "s26", "s26ultra", "s26plus"], maker: "Samsung", release: "2026年3月", initialOS: "Android 16", currentOS: "Android 17（One UI 9系・順次/提供中）", osEnd: "最大7世代（Android 23まで）", secEnd: "2033年3月頃", status: "green", note: "発売後7回のOSアップグレードと7年間のセキュリティ更新が保証されています。" },
-    { name: "Galaxy Z Flip8 / Z Fold8 / Z Fold8 Ultra", aliases: ["zflip8", "zfold8", "zfold8ultra", "flip8", "fold8"], maker: "Samsung", release: "2026年8月", initialOS: "Android 17", currentOS: "Android 17（One UI 9 初期搭載）", osEnd: "最大7世代（Android 24まで）", secEnd: "2033年8月頃", status: "green", note: "Android 17（One UI 9）搭載モデルで、7世代のOS更新が保証されています。" },
-    { name: "Galaxy A57 5G", aliases: ["galaxya57", "a57"], maker: "Samsung", release: "2026年4月", initialOS: "Android 16", currentOS: "Android 17（One UI 9系・順次/提供中）", osEnd: "最大6世代（Android 22まで）", secEnd: "2032年4月頃", status: "green", note: "ミドルレンジながら最大6世代のOSアップグレードに対応しています。" },
-    { name: "Galaxy S24 / S24 Ultra", aliases: ["galaxys24", "s24", "s24ultra"], maker: "Samsung", release: "2024年4月", initialOS: "Android 14", currentOS: "Android 17（One UI 9系・順次展開中）", osEnd: "最大7世代（Android 21まで）", secEnd: "2031年4月頃", status: "green", note: "最大7世代OSアップグレード対象のため、まだまだ長く使えます。" },
-    { name: "Galaxy Z Flip4 / Z Fold4", aliases: ["zflip4", "zfold4", "flip4", "fold4", "galaxyzflip4", "galaxyzfold4"], maker: "Samsung", release: "2022年9月", initialOS: "Android 12", currentOS: "Android 16（OS更新終了・セキュリティ継続）", osEnd: "Android 16で終了", secEnd: "2027年9月頃まで", status: "yellow", note: "OSメジャー更新（4世代分）はAndroid 16で完了し、セキュリティ更新のみ継続中の段階です。" },
-    { name: "Galaxy S22 / S22 Ultra", aliases: ["galaxys22", "s22", "s22ultra"], maker: "Samsung", release: "2022年4月", initialOS: "Android 12", currentOS: "Android 16（OS更新終了・セキュリティ継続）", osEnd: "Android 16で終了", secEnd: "2027年春頃まで", status: "yellow", note: "メジャーOS更新（4世代分）はAndroid 16で完了し、セキュリティ更新のみ継続中の段階です。" },
-    { name: "Galaxy S21 / S20 / A52 5G以前", aliases: ["galaxys21", "s21", "s20", "a52"], maker: "Samsung", release: "2020〜2021年", initialOS: "Android 10〜11", currentOS: "サポート終了（Android 13〜15止まり）", osEnd: "終了済み", secEnd: "終了済み", status: "red", note: "公式のOS・セキュリティサポートが終了しています。早めの買い替えをおすすめします。" },
+    { id: "galaxy-s26", name: "Galaxy S26 / S26+ / S26 Ultra", aliases: ["galaxys26", "s26", "s26ultra", "s26plus"], maker: "Samsung", release: "2026年3月", initialOS: "Android 16", currentOS: "Android 17（One UI 9系・順次/提供中）", osEnd: "最大7世代（Android 23まで）", secEnd: "2033年3月頃", status: "green", note: "発売後7回のOSアップグレードと7年間のセキュリティ更新が保証されています。" },
+    { id: "galaxy-z8", name: "Galaxy Z Flip8 / Z Fold8 / Z Fold8 Ultra", aliases: ["zflip8", "zfold8", "zfold8ultra", "flip8", "fold8"], maker: "Samsung", release: "2026年8月", initialOS: "Android 17", currentOS: "Android 17（One UI 9 初期搭載）", osEnd: "最大7世代（Android 24まで）", secEnd: "2033年8月頃", status: "green", note: "Android 17（One UI 9）搭載モデルで、7世代のOS更新が保証されています。" },
+    { id: "galaxy-a57", name: "Galaxy A57 5G", aliases: ["galaxya57", "a57"], maker: "Samsung", release: "2026年4月", initialOS: "Android 16", currentOS: "Android 17（One UI 9系・順次/提供中）", osEnd: "最大6世代（Android 22まで）", secEnd: "2032年4月頃", status: "green", note: "ミドルレンジながら最大6世代のOSアップグレードに対応しています。" },
+    { id: "galaxy-s24", name: "Galaxy S24 / S24 Ultra", aliases: ["galaxys24", "s24", "s24ultra"], maker: "Samsung", release: "2024年4月", initialOS: "Android 14", currentOS: "Android 17（One UI 9系・順次展開中）", osEnd: "最大7世代（Android 21まで）", secEnd: "2031年4月頃", status: "green", note: "最大7世代OSアップグレード対象のため、まだまだ長く使えます。" },
+    { id: "galaxy-z4", name: "Galaxy Z Flip4 / Z Fold4", aliases: ["zflip4", "zfold4", "flip4", "fold4", "galaxyzflip4", "galaxyzfold4"], maker: "Samsung", release: "2022年9月", initialOS: "Android 12", currentOS: "Android 16（OS更新終了・セキュリティ継続）", osEnd: "Android 16で終了", secEnd: "2027年9月頃まで", status: "yellow", note: "OSメジャー更新（4世代分）はAndroid 16で完了し、セキュリティ更新のみ継続中の段階です。" },
+    { id: "galaxy-s22", name: "Galaxy S22 / S22 Ultra", aliases: ["galaxys22", "s22", "s22ultra"], maker: "Samsung", release: "2022年4月", initialOS: "Android 12", currentOS: "Android 16（OS更新終了・セキュリティ継続）", osEnd: "Android 16で終了", secEnd: "2027年春頃まで", status: "yellow", note: "メジャーOS更新（4世代分）はAndroid 16で完了し、セキュリティ更新のみ継続中の段階です。" },
+    { id: "galaxy-s21-old", name: "Galaxy S21 / S20 / A52 5G以前", aliases: ["galaxys21", "s21", "s20", "a52"], maker: "Samsung", release: "2020〜2021年", initialOS: "Android 10〜11", currentOS: "サポート終了（Android 13〜15止まり）", osEnd: "終了済み", secEnd: "終了済み", status: "red", note: "公式のOS・セキュリティサポートが終了しています。早めの買い替えをおすすめします。" },
 
-    { name: "Google Pixel 10a / Pixel 11 / Pixel 11 Pro Fold", aliases: ["pixel10a", "pixel11", "pixel11profold", "10a", "11"], maker: "Google", release: "2026年", initialOS: "Android 16 / 17", currentOS: "Android 17（配信済み・2026年12月更新）", osEnd: "発売から7年間", secEnd: "2033年まで", status: "green", note: "Android 17 配信済みで、7年間のOS・セキュリティアップデート保証対象です。" },
-    { name: "Google Pixel 7a / 7 / 7 Pro", aliases: ["pixel7a", "pixel7", "pixel7pro", "7a"], maker: "Google", release: "2022〜2023年", initialOS: "Android 13", currentOS: "Android 16（OS更新終了・セキュリティ継続）", osEnd: "2026年春で終了", secEnd: "2027〜2028年春まで", status: "yellow", note: "OSバージョンアップは終了し、セキュリティパッチのみ提供中の期間です。" },
-    { name: "Google Pixel 6a / 6 / 5以前", aliases: ["pixel6a", "pixel6", "pixel5", "6a"], maker: "Google", release: "2021〜2022年", initialOS: "Android 11〜12", currentOS: "サポート終了または終了直前", osEnd: "終了済み", secEnd: "2026〜2027年で終了", status: "red", note: "OS更新が終了し、セキュリティサポートも満了または終了直前です。" },
+    { id: "pixel-11", name: "Google Pixel 10a / Pixel 11 / Pixel 11 Pro Fold", aliases: ["pixel10a", "pixel11", "pixel11profold", "10a", "11"], maker: "Google", release: "2026年", initialOS: "Android 16 / 17", currentOS: "Android 17（配信済み・2026年12月更新）", osEnd: "発売から7年間", secEnd: "2033年まで", status: "green", note: "Android 17 配信済みで、7年間のOS・セキュリティアップデート保証対象です。" },
+    { id: "pixel-7", name: "Google Pixel 7a / 7 / 7 Pro", aliases: ["pixel7a", "pixel7", "pixel7pro", "7a"], maker: "Google", release: "2022〜2023年", initialOS: "Android 13", currentOS: "Android 16（OS更新終了・セキュリティ継続）", osEnd: "2026年春で終了", secEnd: "2027〜2028年春まで", status: "yellow", note: "OSバージョンアップは終了し、セキュリティパッチのみ提供中の期間です。" },
+    { id: "pixel-6-old", name: "Google Pixel 6a / 6 / 5以前", aliases: ["pixel6a", "pixel6", "pixel5", "6a"], maker: "Google", release: "2021〜2022年", initialOS: "Android 11〜12", currentOS: "サポート終了または終了直前", osEnd: "終了済み", secEnd: "2026〜2027年で終了", status: "red", note: "OS更新が終了し、セキュリティサポートも満了または終了直前です。" },
 
-    { name: "AQUOS sense11 / AQUOS R11", aliases: ["aquossense11", "sense11", "aquosr11", "r11"], maker: "SHARP", release: "2026年", initialOS: "Android 17", currentOS: "Android 17（最新シリーズ・順次展開中）", osEnd: "最大4回（sense11）/ 最大3回（R11）", secEnd: "最長6年間", status: "green", note: "現行のAQUOSシリーズでサポート期間が残っています。" },
-    { name: "AQUOS sense8", aliases: ["aquossense8", "sense8"], maker: "SHARP", release: "2023年11月", initialOS: "Android 13", currentOS: "Android 16（OS上限目安・セキュリティ継続）", osEnd: "最大3回（Android 16まで）", secEnd: "2028年11月頃まで", status: "yellow", note: "OSバージョンアップは上限に達しつつあり、セキュリティ更新期間へ移行しています。" },
-    { name: "AQUOS sense7 / sense6以前", aliases: ["aquossense7", "sense7", "sense6"], maker: "SHARP", release: "2021〜2022年", initialOS: "Android 11〜12", currentOS: "サポート終了", osEnd: "終了済み", secEnd: "終了済み", status: "red", note: "OS・セキュリティともにサポート終了済みです。" },
+    { id: "aquos-sense11", name: "AQUOS sense11 / AQUOS R11", aliases: ["aquossense11", "sense11", "aquosr11", "r11"], maker: "SHARP", release: "2026年", initialOS: "Android 17", currentOS: "Android 17（最新シリーズ・順次展開中）", osEnd: "最大4回（sense11）/ 最大3回（R11）", secEnd: "最長6年間", status: "green", note: "現行のAQUOSシリーズでサポート期間が残っています。" },
+    { id: "aquos-sense8", name: "AQUOS sense8", aliases: ["aquossense8", "sense8"], maker: "SHARP", release: "2023年11月", initialOS: "Android 13", currentOS: "Android 16（OS上限目安・セキュリティ継続）", osEnd: "最大3回（Android 16まで）", secEnd: "2028年11月頃まで", status: "yellow", note: "OSバージョンアップは上限に達しつつあり、セキュリティ更新期間へ移行しています。" },
+    { id: "aquos-sense7-old", name: "AQUOS sense7 / sense6以前", aliases: ["aquossense7", "sense7", "sense6"], maker: "SHARP", release: "2021〜2022年", initialOS: "Android 11〜12", currentOS: "サポート終了", osEnd: "終了済み", secEnd: "終了済み", status: "red", note: "OS・セキュリティともにサポート終了済みです。" },
 
-    { name: "Xperia 10 VIII / Xperia 1 VIII", aliases: ["xperia10viii", "xperia1viii", "10viii", "1viii"], maker: "Sony", release: "2026年", initialOS: "Android 16", currentOS: "Android 17（国内版・順次配信中）", osEnd: "最大4回", secEnd: "最長6年間", status: "green", note: "国内向けモデルでAndroid 17の配信が順次始まっており、OS最大4回・セキュリティ最長6年対応です。" },
-    { name: "Xperia 10 V / 1 V", aliases: ["xperia10v", "xperia1v", "10v", "1v"], maker: "Sony", release: "2023年", initialOS: "Android 13", currentOS: "サポート終了（Android 15まで）", osEnd: "終了済み（Android 15まで）", secEnd: "終了済み", status: "red", note: "Sonyの公式アップデート提供期間が終了しています。" }
+    { id: "xperia-10-viii", name: "Xperia 10 VIII / Xperia 1 VIII", aliases: ["xperia10viii", "xperia1viii", "10viii", "1viii"], maker: "Sony", release: "2026年", initialOS: "Android 16", currentOS: "Android 17（国内版・順次配信中）", osEnd: "最大4回", secEnd: "最長6年間", status: "green", note: "国内向けモデルでAndroid 17の配信が順次始まっており、OS最大4回・セキュリティ最長6年対応です。" },
+    { id: "xperia-10-v", name: "Xperia 10 V / 1 V", aliases: ["xperia10v", "xperia1v", "10v", "1v"], maker: "Sony", release: "2023年", initialOS: "Android 13", currentOS: "サポート終了（Android 15まで）", osEnd: "終了済み（Android 15まで）", secEnd: "終了済み", status: "red", note: "Sonyの公式アップデート提供期間が終了しています。" }
   ];
 
   const BEST_10 = [
@@ -650,6 +702,95 @@
     { rank: "7位", maker: "OPPO", avg: "約3.0回（実績）", tier: "avg-mid", models: "Reno15 A（2回実績）、Reno16 5G（2回実績）、Find X9（4回実績）、Find X10（4回実績）" },
     { rank: "11位", maker: "京セラ", avg: "2.0回", tier: "avg-low", models: "TORQUE G07（2回）" }
   ];
+
+  function getShareUrl(device) {
+    try {
+      const baseUrl = window.location.href.split("?")[0].split("#")[0];
+      if (device && device.id) {
+        return `${baseUrl}?m=${encodeURIComponent(device.id)}`;
+      }
+      return baseUrl;
+    } catch (e) {
+      return "";
+    }
+  }
+
+  function getStatusLabel(status) {
+    if (status === "green") return "緑（サポート継続中）";
+    if (status === "yellow") return "黄（OS終了・セキュリティのみ）";
+    return "赤（サポート終了・買い替え推奨）";
+  }
+
+  function buildDiagnosisShareText(d) {
+    const shareUrl = getShareUrl(d);
+    const lines = [
+      `【スマホOS診断】${d.name}`,
+      `判定：${getStatusLabel(d.status)}`,
+      `現在のOS：${d.currentOS}`,
+      `OS更新：${d.osEnd} / セキュリティ：${d.secEnd}`,
+      `▼自分のスマホも診断する`,
+      shareUrl,
+      `#スマホ #OSアップデート #セキュリティ更新`
+    ].filter(Boolean);
+    return lines.join("\n");
+  }
+
+  function setDiagFeedback(msg) {
+    const el = document.getElementById("diagShareFeedback");
+    if (el) el.textContent = msg;
+  }
+
+  async function copyToClipboard(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand("copy");
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  function shareDiagnosisToX() {
+    if (!lastDiagnosedDevice) return;
+    const text = buildDiagnosisShareText(lastDiagnosedDevice);
+    const intentUrl = `https://x.com/intent/tweet?text=${encodeURIComponent(text)}`;
+    window.open(intentUrl, "_blank", "noopener,noreferrer");
+  }
+
+  async function shareDiagnosisNative() {
+    if (!lastDiagnosedDevice) return;
+    const text = buildDiagnosisShareText(lastDiagnosedDevice);
+    const url = getShareUrl(lastDiagnosedDevice);
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: `スマホOS診断：${lastDiagnosedDevice.name}`,
+          text: text,
+          url: url || undefined
+        });
+        setDiagFeedback("共有メニューを開きました");
+        return;
+      } catch (e) {
+        if (e && e.name === "AbortError") return;
+      }
+    }
+    const ok = await copyToClipboard(text);
+    setDiagFeedback(ok ? "共有テキストをコピーしました（SNSに貼り付けてください）" : "コピーできませんでした");
+  }
+
+  async function copyDiagnosisText() {
+    if (!lastDiagnosedDevice) return;
+    const text = buildDiagnosisShareText(lastDiagnosedDevice);
+    const ok = await copyToClipboard(text);
+    setDiagFeedback(ok ? "診断結果とURLをコピーしました" : "コピーできませんでした");
+  }
 
   function normalizeStr(s) {
     return s
@@ -713,6 +854,8 @@
     const d = DEVICE_DB.find(item => item.name === name);
     if (!d) return;
 
+    lastDiagnosedDevice = d;
+
     if (opts.persist) {
       saveSessionState(undefined, d.name);
     }
@@ -743,7 +886,13 @@
         <div><strong>OSアップデート：</strong>${d.osEnd}</div>
         <div><strong>セキュリティ更新：</strong>${d.secEnd}</div>
       </div>
-      ${cta}
+      <div class="result-actions">
+        <button type="button" class="share-btn share-btn-x" onclick="shareDiagnosisToX()">𝕏 でポスト</button>
+        <button type="button" class="share-btn" onclick="shareDiagnosisNative()">SNS・LINEで共有</button>
+        <button type="button" class="share-btn" onclick="copyDiagnosisText()">結果とURLをコピー</button>
+        ${cta}
+      </div>
+      <div id="diagShareFeedback" class="share-feedback" style="margin-top:6px;"></div>
     `;
   }
 
@@ -831,13 +980,17 @@
   });
 
   window.addEventListener("pageshow", () => {
-    restoreSessionState();
+    if (!applyUrlParamDiagnosis()) {
+      restoreSessionState();
+    }
   });
 
   renderLatestOsInfo();
   renderRankingTable();
   renderMakerAvgTable();
-  restoreSessionState();
+  if (!applyUrlParamDiagnosis()) {
+    restoreSessionState();
+  }
 </script>
 
 </body>

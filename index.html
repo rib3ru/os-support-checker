@@ -732,9 +732,9 @@
         <span class="chip" onclick="quickSearch('Nothing')">Nothing</span>
         <span class="chip" onclick="quickSearch('京セラ')">京セラ</span>
         <span class="chip" onclick="quickSearch('ASUS')">ASUS</span>
-        <span class="chip" onclick="quickSearch('ZTE')">ZTE</span>
-        <span class="chip" onclick="quickSearch('REDMAGIC')">REDMAGIC</span>
+        <span class="chip" onclick="quickSearch('ZTE / nubia / REDMAGIC')">ZTE / REDMAGIC</span>
         <span class="chip" onclick="quickSearch('HUAWEI')">HUAWEI</span>
+        <span class="chip" onclick="quickSearch('その他')">その他</span>
       </div>
 
       <div id="searchResults" class="search-results"></div>
@@ -1404,12 +1404,19 @@
       }
       return;
     }
-    const hits = DEVICE_DB.filter(d => {
-      const normName = normalizeStr(d.name);
-      const normMaker = normalizeStr(d.maker);
-      const normAliases = (d.aliases || []).map(a => normalizeStr(a));
-      return normName.includes(q) || normMaker.includes(q) || normAliases.some(a => a.includes(q));
-    });
+    const MAIN_CHIP_MAKERS = new Set([
+      "Apple", "Samsung", "Google", "Sony", "SHARP", "Xiaomi",
+      "OPPO", "Motorola", "FCNT", "Nothing", "京セラ", "ASUS",
+      "ZTE / nubia / REDMAGIC", "HUAWEI"
+    ]);
+    const hits = rawQuery.trim() === "その他"
+      ? DEVICE_DB.filter(d => !MAIN_CHIP_MAKERS.has(d.maker))
+      : DEVICE_DB.filter(d => {
+          const normName = normalizeStr(d.name);
+          const normMaker = normalizeStr(d.maker);
+          const normAliases = (d.aliases || []).map(a => normalizeStr(a));
+          return normName.includes(q) || normMaker.includes(q) || normAliases.some(a => a.includes(q));
+        });
     if (hits.length === 0) {
       container.innerHTML = `<div style="font-size:0.86rem; color:var(--muted); padding:6px;">該当するスマホが見つかりません。メーカー名やシリーズ名（例：Xperia、iPhone 13、Galaxy S22、Pixel 7a）で検索するか、上の「OSバージョンから簡易診断」をお試しください。</div>`;
       return;
@@ -1446,6 +1453,7 @@
     const input = document.getElementById("modelSearch");
     input.value = term;
     renderSearchList(term, { persist: true });
+    if (term === "その他") return;
     const normTerm = normalizeStr(term);
     const hits = DEVICE_DB.filter(d =>
       normalizeStr(d.name).includes(normTerm) || normalizeStr(d.maker).includes(normTerm) || (d.aliases || []).some(a => normalizeStr(a).includes(normTerm))

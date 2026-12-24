@@ -716,6 +716,9 @@
         class="search-box"
         placeholder="スマホの機種名・メーカーを入力して検索（例：Xperia, iPhone 13, Galaxy S22, Pixel 7a）"
       />
+      <p style="font-size:0.78rem; color:var(--muted); margin:6px 0 10px;">
+        ※過去10年（2016〜2026年）に国内販売されたスマホが対象です（おサイフケータイ有無不問）
+      </p>
       <div class="quick-chips">
         <span class="chip" onclick="quickSearch('Apple')">Apple</span>
         <span class="chip" onclick="quickSearch('Samsung')">Samsung</span>
@@ -729,7 +732,9 @@
         <span class="chip" onclick="quickSearch('Nothing')">Nothing</span>
         <span class="chip" onclick="quickSearch('京セラ')">京セラ</span>
         <span class="chip" onclick="quickSearch('ASUS')">ASUS</span>
-        <span class="chip" onclick="quickSearch('ZTE / nubia')">ZTE / nubia</span>
+        <span class="chip" onclick="quickSearch('ZTE')">ZTE</span>
+        <span class="chip" onclick="quickSearch('REDMAGIC')">REDMAGIC</span>
+        <span class="chip" onclick="quickSearch('HUAWEI')">HUAWEI</span>
       </div>
 
       <div id="searchResults" class="search-results"></div>
@@ -773,10 +778,10 @@
       </div>
     </details>
     <details class="guide-acc">
-      <summary>Xiaomi（REDMI / POCO / Leitzphone）/ OPPO / Motorola / ASUS / ZTE / nubia の確認手順 <span>＋</span></summary>
+      <summary>Xiaomi（REDMI / POCO / Leitzphone）/ OPPO / Motorola / ASUS / ZTE / nubia / REDMAGIC / HUAWEI の確認手順 <span>＋</span></summary>
       <div class="guide-body">
         「設定」＞ 一番上の「デバイス情報（または端末情報）」を開くと、<strong>デバイス名・モデル名</strong>および<strong>Androidバージョン</strong>が一覧で表示されます。<br />
-        <span style="font-size:0.82rem; color:var(--muted);">※ZTE / nubia（Libero / nubia）系は「設定」＞ 一番下の「デバイス情報（端末情報）」に表示される場合があります。</span>
+        <span style="font-size:0.82rem; color:var(--muted);">※ZTE / nubia（Libero / nubia）/ REDMAGIC / HUAWEI 系は「設定」＞ 一番下の「デバイス情報（端末情報）」に表示される場合があります。</span>
       </div>
     </details>
   </section>
@@ -819,11 +824,12 @@
       </div>
     </details>
     <details class="guide-acc">
-      <summary>OPPO / ASUS / ZTE / nubia のアップデート手順 <span>＋</span></summary>
+      <summary>OPPO / ASUS / ZTE / nubia / REDMAGIC / HUAWEI のアップデート手順 <span>＋</span></summary>
       <div class="guide-body">
         <strong>OPPO（ColorOS）：</strong>「設定」＞「システムと更新」（または「デバイスについて」）＞「ソフトウェアアップデート」からダウンロード・インストールします。<br />
         <strong>ASUS（Zenfone / ROG Phone）：</strong>「設定」＞「システム」＞「システムアップデート」＞「更新を確認」から適用します。<br />
-        <strong>ZTE / nubia（Libero / nubia）：</strong>「設定」＞「システム」（または「デバイス情報」）＞「システムアップデート」（または「ソフトウェア更新」）から確認・適用します。
+        <strong>ZTE / nubia / REDMAGIC：</strong>「設定」＞「システム」（または「デバイス情報」）＞「システムアップデート」（または「ソフトウェア更新」）から確認・適用します。<br />
+        <strong>HUAWEI（参考）：</strong>サポート終了済み機種が中心ですが、「設定」＞「システムと更新」＞「ソフトウェア更新」から確認できます。
       </div>
     </details>
   </section>
@@ -836,7 +842,8 @@
     </div>
 
     <p id="rankingDesc" style="font-size:0.86rem; color:var(--muted); margin:0 0 12px;">
-      おサイフケータイ（FeliCa）対応・国内公式販売中の現行スマホ全機種を、メーカー公式価格 ÷ OSアップデート回数（1回あたりのコスト）が安い順にまとめた一覧です。
+      <strong>おサイフケータイ（FeliCa）対応・国内公式販売中の現行スマホ（原則256GB基準）</strong>を、メーカー公式価格 ÷ OSアップデート回数（1回あたりのコスト）が安い順にまとめた一覧です。<br />
+      <span style="font-size:0.8rem;">※上の診断セクション（過去10年・FeliCa有無不問）とは集計条件が異なります。</span>
     </p>
 
     <div id="budgetFilterGroup" class="budget-filters">

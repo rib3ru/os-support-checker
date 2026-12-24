@@ -69,6 +69,9 @@
     }
     .latest-os-pill {
       display: inline-block;
+      max-width: 100%;
+      line-height: 1.4;
+      text-wrap: balance;
       background: rgba(16, 185, 129, 0.18);
       border: 1px solid rgba(52, 211, 153, 0.55);
       color: #a7f3d0;
@@ -79,6 +82,9 @@
     }
     .latest-ios-pill {
       display: inline-block;
+      max-width: 100%;
+      line-height: 1.4;
+      text-wrap: balance;
       background: rgba(59, 130, 246, 0.22);
       border: 1px solid rgba(147, 197, 253, 0.6);
       color: #bfdbfe;
@@ -89,6 +95,8 @@
     }
     .updated-at-pill {
       display: inline-block;
+      max-width: 100%;
+      line-height: 1.4;
       background: rgba(148, 163, 184, 0.18);
       border: 1px solid rgba(148, 163, 184, 0.45);
       color: #e2e8f0;
@@ -96,6 +104,14 @@
       font-weight: 600;
       padding: 4px 11px;
       border-radius: 999px;
+    }
+    @media (max-width: 480px) {
+      .latest-os-pill,
+      .latest-ios-pill {
+        font-size: 0.78rem;
+        padding: 5px 10px;
+        border-radius: 14px;
+      }
     }
 
     main {
@@ -955,7 +971,7 @@
 
   let DATA_UPDATED_AT = "";
   let LATEST_OS = {
-    android: { version: "Android 17", apiLevel: 37, releaseDate: "" },
+    android: { version: "Android 17 QPR2", apiLevel: 37, releaseDate: "2026年12月配信・パッチ" },
     ios: { version: "iOS 27.3.1", releaseDate: "" }
   };
   let CURRENT_MODELS = [];

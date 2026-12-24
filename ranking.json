@@ -56,18 +56,5 @@
     { "name": "Xperia 1 VIII (256GB)", "maker": "Sony", "price": 235400, "updateCount": 4, "updates": "最大4回（保証）", "fold": false },
     { "name": "TORQUE G07 (256GB)", "maker": "京セラ", "price": 131800, "updateCount": 2, "updates": "最大2回（保証）", "fold": false },
     { "name": "motorola razr 60 ultra (256GB)", "maker": "Motorola", "price": 199800, "updateCount": 3, "updates": "最大3回（保証）", "fold": true }
-  ],
-  "makerAvgList": [
-    { "rank": "1位", "maker": "Google", "avg": "7.0年", "tier": "avg-strong", "models": "Pixel 10a（7年）、Pixel 11（7年）、Pixel 11 Pro（7年）、Pixel 11 Pro XL（7年）、Pixel 11 Pro Fold（7年）" },
-    { "rank": "1位", "maker": "Apple", "avg": "約7.0年（実績）", "tier": "avg-strong", "models": "iPhone 17e（7回目安）、iPhone 17（7回目安）、iPhone Air（7回目安）、iPhone 18 Pro（7回目安）、iPhone 18 Pro Max（7回目安）、iPhone Duo（7回目安）" },
-    { "rank": "3位", "maker": "Samsung", "avg": "約6.9世代", "tier": "avg-strong", "models": "Galaxy S26（7）、S26+（7）、S26 Ultra（7）、Z Flip8（7）、Z Fold8（7）、Z Fold8 Ultra（7）、A57 5G（6）" },
-    { "rank": "4位", "maker": "Xiaomi", "avg": "約4.3回", "tier": "avg-mid", "models": "REDMI Note 15 Pro 5G（4回）、Xiaomi 17T Pro（4回）、Xiaomi 18 Pro Max（5回実績）" },
-    { "rank": "5位", "maker": "Sony", "avg": "4.0回", "tier": "avg-mid", "models": "Xperia 1 VIII（4回）、Xperia 10 VIII（4回）" },
-    { "rank": "6位", "maker": "Motorola", "avg": "約3.3回", "tier": "avg-mid", "models": "edge 60（3）、edge 60 pro（3）、edge 70 fusion（3）、razr 60（3）、razr 60 ultra（3）、signature（7）、moto g37j（1）" },
-    { "rank": "7位", "maker": "Nothing", "avg": "3.0年", "tier": "avg-mid", "models": "Phone (3a) Lite（3）、Phone (4a)（3）、Phone (4b)（3）、Phone (4a) Pro（3）" },
-    { "rank": "7位", "maker": "FCNT", "avg": "3.0回", "tier": "avg-mid", "models": "arrows Alpha2（3回）、arrows Alpha（3回）" },
-    { "rank": "7位", "maker": "SHARP", "avg": "3.0回", "tier": "avg-mid", "models": "AQUOS sense11（4回）、AQUOS R11（3回）、AQUOS wish6（2回）" },
-    { "rank": "7位", "maker": "OPPO", "avg": "約3.0回（実績）", "tier": "avg-mid", "models": "Reno15 A（2回実績）、Reno16 5G（2回実績）、Find X9（4回実績）、Find X10（4回実績）" },
-    { "rank": "11位", "maker": "京セラ", "avg": "2.0回", "tier": "avg-low", "models": "TORQUE G07（2回）" }
   ]
 }

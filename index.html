@@ -925,7 +925,8 @@
   <section class="card" id="makerAvgSection">
     <h2>5. メーカー別：現行スマホの平均OSアップデート期間</h2>
     <p style="font-size:0.86rem; color:var(--muted); margin:0 0 12px;">
-      おサイフケータイ対応・国内公式販売中の現行スマートフォンをメーカーごとに集計した平均OS更新期間（保証値または最新実績ベース）です。
+      ※メーカー公式販売中の現行・おサイフケータイ（FeliCa）対応モデル（コスパランキング掲載機種）をもとに自動算出しています。<br />
+      <span style="font-size:0.8rem;">※診断データベース（FeliCa有無不問・過去10年）とは集計条件が異なります。</span>
     </p>
 
     <div class="table-scroll-container" data-scroll-table>
@@ -1032,7 +1033,7 @@
       if (data.latestOS) LATEST_OS = data.latestOS;
       CURRENT_MODELS = data.currentModels;
       RANKING_ALL = buildRankingList(CURRENT_MODELS);
-      MAKER_AVG_LIST = Array.isArray(data.makerAvgList) ? data.makerAvgList : [];
+      MAKER_AVG_LIST = buildMakerAvgList(CURRENT_MODELS);
 
       renderLatestOsInfo();
       populateMakerFilter();
@@ -1663,6 +1664,59 @@
       </tr>
     `).join("");
     updateAllTableScrollStates();
+  }
+
+  function buildMakerAvgList(models) {
+    if (!Array.isArray(models) || models.length === 0) return [];
+    const groups = new Map();
+    for (const m of models) {
+      if (!groups.has(m.maker)) groups.set(m.maker, []);
+      groups.get(m.maker).push(m);
+    }
+
+    const rows = [...groups.entries()].map(([maker, items]) => {
+      const avgNum = items.reduce((sum, item) => sum + item.updateCount, 0) / items.length;
+      const updatesTexts = items.map(item => item.updates || "");
+      const unit = updatesTexts.some(t => t.includes("年"))
+        ? "年"
+        : updatesTexts.some(t => t.includes("世代"))
+          ? "世代"
+          : "回";
+      const hasActual = updatesTexts.some(t => t.includes("実績"));
+      const isExact = Math.abs(avgNum * 10 - Math.round(avgNum * 10)) < 1e-9;
+      const rounded = (Math.round(avgNum * 10) / 10).toFixed(1);
+      const avgLabel = `${isExact ? "" : "約"}${rounded}${unit}${hasActual ? "（実績）" : ""}`;
+      const tier = avgNum >= 6 ? "avg-strong" : avgNum >= 3 ? "avg-mid" : "avg-low";
+      const modelLabels = items.map(item => {
+        const cleanName = item.name.replace(/\s*\([^)]*GB[^)]*\)\s*$/i, "");
+        const itemActual = (item.updates || "").includes("実績") ? "実績" : "";
+        return `${cleanName}（${item.updateCount}${unit}${itemActual}）`;
+      }).join("、");
+
+      return { maker, avgNum, avg: avgLabel, tier, models: modelLabels };
+    });
+
+    rows.sort((a, b) => {
+      if (Math.abs(b.avgNum - a.avgNum) > 1e-9) return b.avgNum - a.avgNum;
+      return a.maker.localeCompare(b.maker, "ja");
+    });
+
+    let currentRank = 0;
+    let prevRounded = null;
+    return rows.map((row, idx) => {
+      const rKey = Math.round(row.avgNum * 1000);
+      if (rKey !== prevRounded) {
+        currentRank = idx + 1;
+        prevRounded = rKey;
+      }
+      return {
+        rank: `${currentRank}位`,
+        maker: row.maker,
+        avg: row.avg,
+        tier: row.tier,
+        models: row.models
+      };
+    });
   }
 
   function renderMakerAvgTable() {

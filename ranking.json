@@ -2,9 +2,9 @@
   "updatedAt": "2026-12-23",
   "latestOS": {
     "android": {
-      "version": "Android 17",
+      "version": "Android 17 QPR2",
       "apiLevel": 37,
-      "releaseDate": "2026年6月16日配信"
+      "releaseDate": "2026年12月配信・パッチ"
     },
     "ios": {
       "version": "iOS 27.3.1",

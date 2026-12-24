@@ -376,6 +376,43 @@
       color: #fff;
       border-color: #0f172a;
     }
+    .ranking-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin: 0 0 12px;
+    }
+    .rank-tab-btn {
+      padding: 9px 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+      line-height: 1.25;
+    }
+    .rank-tab-btn:hover {
+      background: #eff6ff;
+      border-color: #93c5fd;
+    }
+    .rank-tab-btn.active {
+      background: #0f172a;
+      color: #fff;
+      border-color: #0f172a;
+    }
+    .rank-tab-btn.tab-short.active {
+      background: #dc2626;
+      border-color: #dc2626;
+      color: #fff;
+    }
+    @media (max-width: 520px) {
+      .ranking-tabs {
+        grid-template-columns: 1fr;
+      }
+    }
 
     .table-scroll-container {
       position: relative;
@@ -850,17 +887,23 @@
     </details>
   </section>
 
-  <!-- 4. 現行スマホの参考：OSアップデート単価ランキング（全機種一覧） -->
+  <!-- 4. 現行スマホ OSサポート比較ランキング（全機種一覧） -->
   <section class="card" id="rankingSection">
     <div class="ranking-header">
-      <h2 style="margin:0;">4. 現行スマホの参考：OSアップデート単価ランキング</h2>
+      <h2 style="margin:0;">4. 現行スマホ OSサポート比較ランキング</h2>
       <span id="rankingCount" class="ranking-count"></span>
     </div>
 
     <p id="rankingDesc" style="font-size:0.86rem; color:var(--muted); margin:0 0 12px;">
-      <strong>おサイフケータイ（FeliCa）対応・国内公式販売中の現行スマホ（原則256GB基準）</strong>を、メーカー公式価格 ÷ OSアップデート回数（1回あたりのコスト）が安い順にまとめた一覧です。<br />
+      <strong>おサイフケータイ（FeliCa）対応・国内公式販売中の現行スマホ（各機種の最小構成・最安モデル）</strong>を3つの視点で比較できる一覧です。<br />
       <span style="font-size:0.8rem;">※上の診断セクション（過去10年・FeliCa有無不問）とは集計条件が異なります。</span>
     </p>
+
+    <div id="rankingTabs" class="ranking-tabs" role="tablist" aria-label="ランキング切り替え">
+      <button type="button" class="rank-tab-btn active" role="tab" aria-selected="true" data-tab="long" onclick="switchRankingTab('long', this)">長期サポート順</button>
+      <button type="button" class="rank-tab-btn" role="tab" aria-selected="false" data-tab="cost" onclick="switchRankingTab('cost', this)">1回あたりコスパ順</button>
+      <button type="button" class="rank-tab-btn tab-short" role="tab" aria-selected="false" data-tab="short" onclick="switchRankingTab('short', this)">更新が短い・割高順</button>
+    </div>
 
     <div id="budgetFilterGroup" class="budget-filters">
       <button class="filter-btn active" onclick="filterBudget('all', this)">すべて表示</button>
@@ -872,12 +915,6 @@
     <div class="ranking-controls">
       <select id="makerFilter" class="control-select" aria-label="メーカー絞り込み" onchange="onRankingControlChange()">
         <option value="all">すべてのメーカー</option>
-      </select>
-      <select id="sortSelect" class="control-select" aria-label="並び替え" onchange="onRankingControlChange()">
-        <option value="unit_asc">1回あたり単価が安い順</option>
-        <option value="price_asc">公式価格が安い順</option>
-        <option value="price_desc">公式価格が高い順</option>
-        <option value="updates_desc">OS更新回数が多い順</option>
       </select>
       <label class="control-check">
         <input type="checkbox" id="excludeFold" onchange="onRankingControlChange()" />
@@ -901,7 +938,7 @@
                 <th style="width:72px;">順位</th>
                 <th>機種名</th>
                 <th>メーカー</th>
-                <th>公式価格(256GB基準)</th>
+                <th>公式価格(最小構成)</th>
                 <th>OS更新(保証/実績)</th>
                 <th>1回(1年)あたり</th>
               </tr>
@@ -915,7 +952,7 @@
     <div class="notes">
       <strong>算出基準と注釈（現行スマートフォン限定／タブレット対象外）</strong>
       <ul>
-        <li>すべて<strong>おサイフケータイ（FeliCa）対応</strong>かつ販売終了していない現行スマートフォンを対象とし、原則<strong>256GBモデル</strong>（128GBのみ展開の機種は128GB）の税込公式価格で算出しています。</li>
+        <li>おサイフケータイ（FeliCa）対応・メーカー公式オンラインストア販売中の現行モデルを対象とし、各機種の最小構成（最安モデル）の税込価格で算出しています。</li>
         <li>最低保証表記または回数非公表のメーカーは、直近世代の更新実績に基づき補正しています（Apple：<strong>7回実績</strong>／OPPO Reno A系：<strong>2回実績</strong>／OPPO Find X系：<strong>4回実績</strong>／Xiaomiフラッグシップ：<strong>5回実績</strong>）。</li>
       </ul>
     </div>
@@ -1589,10 +1626,10 @@
     `;
   }
 
-  /* ランキング絞り込み・並び替え */
+  /* ランキング切り替え・絞り込み */
+  let currentTab = "long";
   let currentBudget = "all";
   let currentMaker = "all";
-  let currentSort = "unit_asc";
   let excludeFold = false;
 
   function populateMakerFilter() {
@@ -1603,21 +1640,36 @@
       makers.map(maker => `<option value="${maker}">${maker}</option>`).join("");
   }
 
+  function switchRankingTab(tab, btn) {
+    currentTab = tab;
+    document.querySelectorAll("#rankingTabs .rank-tab-btn").forEach(b => {
+      const isActive = b === btn;
+      b.classList.toggle("active", isActive);
+      b.setAttribute("aria-selected", isActive ? "true" : "false");
+    });
+    renderRankingTable();
+  }
+
   function filterBudget(budget, btn) {
     currentBudget = budget;
-    document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll("#budgetFilterGroup .filter-btn").forEach(b => b.classList.remove("active"));
     btn.classList.add("active");
     renderRankingTable();
   }
 
   function onRankingControlChange() {
     const makerEl = document.getElementById("makerFilter");
-    const sortEl = document.getElementById("sortSelect");
     const foldEl = document.getElementById("excludeFold");
     if (makerEl) currentMaker = makerEl.value;
-    if (sortEl) currentSort = sortEl.value;
     if (foldEl) excludeFold = foldEl.checked;
     renderRankingTable();
+  }
+
+  function isSameRankForTab(a, b, tab) {
+    if (tab === "cost") {
+      return Math.abs(a.unitValue - b.unitValue) < 1e-6;
+    }
+    return a.updateCount === b.updateCount && a.price === b.price;
   }
 
   function renderRankingTable() {
@@ -1631,10 +1683,13 @@
       if (excludeFold && item.fold) return false;
       return true;
     }).sort((a, b) => {
-      if (currentSort === "price_asc") return a.price - b.price || a.unitValue - b.unitValue;
-      if (currentSort === "price_desc") return b.price - a.price || a.unitValue - b.unitValue;
-      if (currentSort === "updates_desc") return b.updateCount - a.updateCount || a.unitValue - b.unitValue;
-      return a.unitValue - b.unitValue;
+      if (currentTab === "cost") {
+        return a.unitValue - b.unitValue || b.updateCount - a.updateCount || a.price - b.price;
+      }
+      if (currentTab === "short") {
+        return a.updateCount - b.updateCount || b.price - a.price;
+      }
+      return b.updateCount - a.updateCount || a.price - b.price;
     });
 
     if (countEl) {
@@ -1650,9 +1705,20 @@
       return;
     }
 
-    tbody.innerHTML = list.map(item => `
+    let prevItem = null;
+    let lastRankNum = 0;
+    const isShortTab = currentTab === "short";
+    tbody.innerHTML = list.map((item, idx) => {
+      const rankNum = (prevItem && isSameRankForTab(prevItem, item, currentTab)) ? lastRankNum : idx + 1;
+      prevItem = item;
+      lastRankNum = rankNum;
+      const badge = isShortTab
+        ? (rankNum <= 3 ? "rank-worst" : "")
+        : (rankNum === 1 ? "rank-1" : rankNum === 2 ? "rank-2" : rankNum === 3 ? "rank-3" : "");
+      const unitClass = isShortTab ? "unit-worst" : "unit-best";
+      return `
       <tr>
-        <td><span class="rank-num ${item.badge}">${item.rank}</span></td>
+        <td><span class="rank-num ${badge}">${rankNum}位</span></td>
         <td>
           <strong>${item.name}</strong>
           ${item.fold ? `<span class="tag-fold">折りたたみ</span>` : ""}
@@ -1660,9 +1726,9 @@
         <td>${item.maker}</td>
         <td>${item.price.toLocaleString()}円</td>
         <td>${item.updates}</td>
-        <td class="unit-price unit-best">${item.unit}</td>
-      </tr>
-    `).join("");
+        <td class="unit-price ${unitClass}">${item.unit}</td>
+      </tr>`;
+    }).join("");
     updateAllTableScrollStates();
   }
 

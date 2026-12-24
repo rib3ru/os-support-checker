@@ -413,6 +413,40 @@
         grid-template-columns: 1fr;
       }
     }
+    .capacity-filters {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin: 0 0 10px;
+    }
+    .cap-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.79rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+    .cap-btn:hover {
+      background: #eff6ff;
+      border-color: #93c5fd;
+    }
+    .cap-btn.active {
+      background: #2563eb;
+      color: #fff;
+      border-color: #2563eb;
+    }
+    @media (max-width: 420px) {
+      .cap-btn {
+        font-size: 0.76rem;
+        padding: 5px 9px;
+      }
+    }
 
     .table-scroll-container {
       position: relative;
@@ -895,9 +929,17 @@
     </div>
 
     <p id="rankingDesc" style="font-size:0.86rem; color:var(--muted); margin:0 0 12px;">
-      <strong>おサイフケータイ（FeliCa）対応・国内公式販売中の現行スマホ（各機種の最小構成・最安モデル）</strong>を3つの視点で比較できる一覧です。<br />
+      <strong>おサイフケータイ（FeliCa）対応・メーカー公式オンラインストア販売中の現行モデル</strong>を容量別・3つの視点で比較できる一覧です。<br />
       <span style="font-size:0.8rem;">※上の診断セクション（過去10年・FeliCa有無不問）とは集計条件が異なります。</span>
     </p>
+
+    <div id="capacityFilterGroup" class="capacity-filters" role="group" aria-label="容量絞り込み">
+      <button type="button" class="cap-btn active" data-cap="min" onclick="filterCapacity('min', this)">すべて（最小構成）</button>
+      <button type="button" class="cap-btn" data-cap="128GB" onclick="filterCapacity('128GB', this)">128GB</button>
+      <button type="button" class="cap-btn" data-cap="256GB" onclick="filterCapacity('256GB', this)">256GB</button>
+      <button type="button" class="cap-btn" data-cap="512GB" onclick="filterCapacity('512GB', this)">512GB</button>
+      <button type="button" class="cap-btn" data-cap="1tb_plus" onclick="filterCapacity('1tb_plus', this)">1TB以上</button>
+    </div>
 
     <div id="rankingTabs" class="ranking-tabs" role="tablist" aria-label="ランキング切り替え">
       <button type="button" class="rank-tab-btn active" role="tab" aria-selected="true" data-tab="long" onclick="switchRankingTab('long', this)">長期サポート順</button>
@@ -938,7 +980,7 @@
                 <th style="width:72px;">順位</th>
                 <th>機種名</th>
                 <th>メーカー</th>
-                <th>公式価格(最小構成)</th>
+                <th id="priceColHeader">公式価格(最小構成)</th>
                 <th>OS更新(保証/実績)</th>
                 <th>1回(1年)あたり</th>
               </tr>
@@ -952,7 +994,7 @@
     <div class="notes">
       <strong>算出基準と注釈（現行スマートフォン限定／タブレット対象外）</strong>
       <ul>
-        <li>おサイフケータイ（FeliCa）対応・メーカー公式オンラインストア販売中の現行モデルを対象とし、各機種の最小構成（最安モデル）の税込価格で算出しています。</li>
+        <li>おサイフケータイ（FeliCa）対応・メーカー公式オンラインストア販売中の現行モデルを対象とし、各容量の公式税込価格で算出しています。</li>
         <li>最低保証表記または回数非公表のメーカーは、直近世代の更新実績に基づき補正しています（Apple：<strong>7回実績</strong>／OPPO Reno A系：<strong>2回実績</strong>／OPPO Find X系：<strong>4回実績</strong>／Xiaomiフラッグシップ：<strong>5回実績</strong>）。</li>
       </ul>
     </div>
@@ -1035,13 +1077,53 @@
     return `${m[1]}年${Number(m[2])}月${Number(m[3])}日`;
   }
 
+  function parseCapacityGB(cap) {
+    const m = String(cap).trim().toUpperCase().match(/^(\d+(?:\.\d+)?)\s*(TB|GB)$/);
+    if (!m) return Number.MAX_SAFE_INTEGER;
+    const val = parseFloat(m[1]);
+    return m[2] === "TB" ? val * 1024 : val;
+  }
+
+  function resolveVariant(model, capacityFilter) {
+    if (model.variants && typeof model.variants === "object") {
+      const entries = Object.entries(model.variants).filter(([, p]) => typeof p === "number" && !Number.isNaN(p));
+      if (entries.length === 0) return null;
+      if (capacityFilter === "min") {
+        entries.sort((a, b) => a[1] - b[1] || parseCapacityGB(a[0]) - parseCapacityGB(b[0]));
+        return { capacity: entries[0][0], price: entries[0][1] };
+      }
+      if (capacityFilter === "1tb_plus") {
+        const tbEntries = entries
+          .filter(([cap]) => parseCapacityGB(cap) >= 1024)
+          .sort((a, b) => parseCapacityGB(a[0]) - parseCapacityGB(b[0]) || a[1] - b[1]);
+        if (tbEntries.length === 0) return null;
+        return { capacity: tbEntries[0][0], price: tbEntries[0][1] };
+      }
+      if (Object.prototype.hasOwnProperty.call(model.variants, capacityFilter)) {
+        return { capacity: capacityFilter, price: model.variants[capacityFilter] };
+      }
+      return null;
+    }
+    if (typeof model.price === "number") {
+      return { capacity: "", price: model.price };
+    }
+    return null;
+  }
+
   function buildRankingList(models) {
     const sorted = [...models]
-      .map(item => ({
-        ...item,
-        unitValue: item.price / item.updateCount,
-        unit: formatUnitPrice(item.price, item.updateCount)
-      }))
+      .map(item => {
+        const resolved = resolveVariant(item, "min");
+        const price = resolved ? resolved.price : 0;
+        const capacity = resolved ? resolved.capacity : "";
+        return {
+          ...item,
+          price,
+          capacity,
+          unitValue: price / item.updateCount,
+          unit: formatUnitPrice(price, item.updateCount)
+        };
+      })
       .sort((a, b) => a.unitValue - b.unitValue);
 
     let lastVal = null;
@@ -1628,6 +1710,7 @@
 
   /* ランキング切り替え・絞り込み */
   let currentTab = "long";
+  let currentCapacity = "min";
   let currentBudget = "all";
   let currentMaker = "all";
   let excludeFold = false;
@@ -1638,6 +1721,13 @@
     const makers = [...new Set(CURRENT_MODELS.map(m => m.maker))];
     select.innerHTML = `<option value="all">すべてのメーカー</option>` +
       makers.map(maker => `<option value="${maker}">${maker}</option>`).join("");
+  }
+
+  function filterCapacity(cap, btn) {
+    currentCapacity = cap;
+    document.querySelectorAll("#capacityFilterGroup .cap-btn").forEach(b => b.classList.remove("active"));
+    if (btn) btn.classList.add("active");
+    renderRankingTable();
   }
 
   function switchRankingTab(tab, btn) {
@@ -1675,7 +1765,29 @@
   function renderRankingTable() {
     const tbody = document.getElementById("rankingBody");
     const countEl = document.getElementById("rankingCount");
-    const list = RANKING_ALL.filter(item => {
+    const priceHeaderEl = document.getElementById("priceColHeader");
+
+    if (priceHeaderEl) {
+      const label = currentCapacity === "min"
+        ? "最小構成"
+        : currentCapacity === "1tb_plus"
+          ? "1TB以上"
+          : currentCapacity;
+      priceHeaderEl.textContent = `公式価格(${label})`;
+    }
+
+    const list = CURRENT_MODELS.map(item => {
+      const resolved = resolveVariant(item, currentCapacity);
+      if (!resolved) return null;
+      return {
+        ...item,
+        capacity: resolved.capacity,
+        price: resolved.price,
+        unitValue: resolved.price / item.updateCount,
+        unit: formatUnitPrice(resolved.price, item.updateCount)
+      };
+    }).filter(item => {
+      if (!item) return false;
       if (currentBudget === "under50" && item.price > 50000) return false;
       if (currentBudget === "under100" && item.price > 100000) return false;
       if (currentBudget === "over100" && item.price <= 100000) return false;
@@ -1693,14 +1805,11 @@
     });
 
     if (countEl) {
-      const isFiltered = currentBudget !== "all" || currentMaker !== "all" || excludeFold;
-      countEl.textContent = !isFiltered
-        ? `全${list.length}機種`
-        : `${list.length}機種 / 全${RANKING_ALL.length}機種`;
+      countEl.textContent = `表示中：${list.length}機種 / 全${CURRENT_MODELS.length}機種`;
     }
 
     if (list.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="6" style="color:var(--muted); text-align:center; padding:18px;">条件に一致する機種がありません。絞り込み条件を変更してみてください。</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="6" style="color:var(--muted); text-align:center; padding:18px;">条件に一致する機種がありません。容量や絞り込み条件を変更してみてください。</td></tr>`;
       updateAllTableScrollStates();
       return;
     }
@@ -1716,11 +1825,12 @@
         ? (rankNum <= 3 ? "rank-worst" : "")
         : (rankNum === 1 ? "rank-1" : rankNum === 2 ? "rank-2" : rankNum === 3 ? "rank-3" : "");
       const unitClass = isShortTab ? "unit-worst" : "unit-best";
+      const displayName = item.capacity ? `${item.name} (${item.capacity})` : item.name;
       return `
       <tr>
         <td><span class="rank-num ${badge}">${rankNum}位</span></td>
         <td>
-          <strong>${item.name}</strong>
+          <strong>${displayName}</strong>
           ${item.fold ? `<span class="tag-fold">折りたたみ</span>` : ""}
         </td>
         <td>${item.maker}</td>

@@ -697,6 +697,79 @@
     .remain-fill-yellow { background: #f59e0b; }
     .remain-fill-red { background: #ef4444; }
 
+    /* 銀行アプリ注意書きボックス */
+    .bank-notice {
+      margin: 8px 0 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 0.88rem;
+      line-height: 1.5;
+    }
+    .bank-notice-warn {
+      background: #FFF7E6;
+      border-left: 4px solid #F59E0B;
+    }
+    .bank-notice-info {
+      background: #EFF6FF;
+      border-left: 4px solid #3B82F6;
+    }
+    .bank-notice-title {
+      font-weight: 800;
+      margin: 0 0 4px;
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+    }
+    .bank-notice-title .bank-icon {
+      flex-shrink: 0;
+      line-height: 1.4;
+    }
+    .bank-notice-body {
+      margin: 0;
+    }
+    .bank-notice-details {
+      margin-top: 6px;
+      font-size: 0.85em;
+    }
+    .bank-notice-details summary {
+      cursor: pointer;
+      color: var(--muted);
+      font-weight: 700;
+      list-style-position: inside;
+    }
+    .bank-notice-details summary:hover {
+      color: var(--text);
+    }
+    .bank-notice-examples {
+      margin: 6px 0 0;
+      padding-left: 16px;
+      color: #334155;
+    }
+    .bank-notice-examples li {
+      margin-bottom: 3px;
+    }
+    .bank-notice-examples a {
+      color: #1d4ed8;
+      text-decoration: underline;
+      word-break: break-all;
+    }
+    .bank-notice-meta {
+      margin: 4px 0 0;
+      font-size: 0.92em;
+      color: var(--muted);
+    }
+    @media (max-width: 480px) {
+      .bank-notice {
+        padding: 9px 10px;
+        font-size: 0.84rem;
+        line-height: 1.48;
+      }
+      .bank-notice-details {
+        font-size: 0.85em;
+      }
+    }
+
     /* 後継機・買い替えレコメンド */
     .reco-box {
       margin-top: 12px;
@@ -1440,6 +1513,125 @@
     `;
   }
 
+  // 銀行アプリ対応OSの注意書きデータ
+  const BANK_APP_NOTICE = {
+    asOf: "2027年1月1日",
+    banks: [
+      {
+        name: "GMOあおぞらネット銀行",
+        android: "Android 14.0以上が必要（14.0未満は対象外）",
+        ios: "iOS 18.7.7以上が必要",
+        url: "https://gmo-aozora.com/priv/service/app-transaction.html"
+      },
+      {
+        name: "ドコモSMTBネット銀行",
+        android: "Android 14.0以上が必要（14未満は提供終了予定）",
+        ios: "iOS 18.7.7以上が必要",
+        url: "https://www.netbk.co.jp/contents/lineup/sp-app/os-version.html"
+      }
+    ]
+  };
+
+  function extractDeviceOsCap(d) {
+    // 緑判定（OS更新継続中）は誤判定防止のため対象外
+    if (!d || d.status === "green") return null;
+
+    const initial = d.initialOS || "";
+    const cur = d.currentOS || "";
+    const end = d.osEnd || "";
+    const isIos = d.maker === "Apple" || /\biOS\s*\d/i.test(`${initial} ${cur} ${end}`);
+    const osKey = isIos ? "ios" : "android";
+    const osPattern = isIos ? /iOS\s*(\d+)(?:\.\d+)*(?:[〜~\-ー](\d+)(?:\.\d+)*)?/i : /Android\s*(\d+)(?:\.\d+)*(?:[〜~\-ー](\d+)(?:\.\d+)*)?/i;
+
+    // 1. osEnd に明示的な終了上限（例: "iOS 18で終了", "最大1回（Android 14まで）"）がある場合
+    const endCapMatch = end.match(isIos
+      ? /iOS\s*(\d+)(?:\.\d+)*(?:[〜~\-ー](\d+)(?:\.\d+)*)?\s*(?:で終了|まで|止まり|以前)/i
+      : /Android\s*(\d+)(?:\.\d+)*(?:[〜~\-ー](\d+)(?:\.\d+)*)?\s*(?:で終了|まで|止まり|以前)/i
+    );
+    if (endCapMatch) {
+      return { os: osKey, maxMajor: parseInt(endCapMatch[2] || endCapMatch[1], 10) };
+    }
+
+    // 2. currentOS に明示的な上限表現（例: "サポート終了（Android 13止まり）", "iOS 15以前"）がある場合
+    const curCapMatch = cur.match(isIos
+      ? /iOS\s*(\d+)(?:\.\d+)*(?:[〜~\-ー](\d+)(?:\.\d+)*)?\s*(?:で終了|まで|止まり|以前)/i
+      : /Android\s*(\d+)(?:\.\d+)*(?:[〜~\-ー](\d+)(?:\.\d+)*)?\s*(?:で終了|まで|止まり|以前)/i
+    );
+    if (curCapMatch) {
+      return { os: osKey, maxMajor: parseInt(curCapMatch[2] || curCapMatch[1], 10) };
+    }
+
+    // 3. 黄/赤判定かつ OS更新終了・セキュリティ更新のみ継続と明記されている場合、currentOS の版数を上限とみなす
+    const osUpdateEnded = /サポート終了|OS更新終了|OS終了|OS上限|セキュリティ更新のみ|セキュリティ更新終盤|セキュリティ更新継続中/.test(cur);
+    if (osUpdateEnded) {
+      const m = cur.match(osPattern);
+      if (m) {
+        return { os: osKey, maxMajor: parseInt(m[2] || m[1], 10) };
+      }
+    }
+
+    return null;
+  }
+
+  function buildBankAppNoticeHtml(d) {
+    const cap = extractDeviceOsCap(d);
+    if (!cap) return "";
+
+    let variant = "";
+    let title = "";
+    let body = "";
+    let exampleKey = "";
+
+    if (cap.os === "android") {
+      if (cap.maxMajor <= 13) {
+        variant = "warn";
+        title = "銀行・決済アプリが利用できなくなる可能性があります";
+        body = `Android ${cap.maxMajor}止まりの端末は、一部銀行アプリの動作環境（Android 14以上）を満たしていません。主な手続きに支障が出る前に買い替えをご検討ください。`;
+        exampleKey = "android";
+      } else if (cap.maxMajor === 14) {
+        variant = "info";
+        title = "銀行アプリの動作環境ライン上のOSです";
+        body = "現在は多くの銀行アプリで利用できますが、すでに「Android 14以上」を必須とする銀行も出ています。今後の対応終了に備えてご注意ください。";
+        exampleKey = "android";
+      } else {
+        return "";
+      }
+    } else {
+      if (cap.maxMajor <= 17) {
+        variant = "warn";
+        title = "銀行・決済アプリが利用できなくなる可能性があります";
+        body = `iOS ${cap.maxMajor}止まりの端末は、多くの銀行アプリの動作環境（iOS 18以上）を満たしていません。主な手続きに支障が出る前に買い替えをご検討ください。`;
+        exampleKey = "ios";
+      } else if (cap.maxMajor === 18) {
+        variant = "info";
+        title = "iOS 18は細かいバージョン（18.7.7以上）への更新を確認してください";
+        body = "iOS 18でも、一部の銀行アプリでは「iOS 18.7.7以上」が必須となっています。「設定」→「一般」→「ソフトウェアアップデート」から最新のマイナー更新を適用してください。";
+        exampleKey = "ios";
+      } else {
+        return "";
+      }
+    }
+
+    const examplesHtml = BANK_APP_NOTICE.banks.map(b =>
+      `<li>例）<a href="${b.url}" target="_blank" rel="noopener">${b.name}</a>：${b[exampleKey]}</li>`
+    ).join("");
+
+    return `
+      <div class="bank-notice bank-notice-${variant}" role="note">
+        <div class="bank-notice-title">
+          <span class="bank-icon" aria-hidden="true">🏦</span>
+          <span>${title}</span>
+        </div>
+        <p class="bank-notice-body">${body}</p>
+        <details class="bank-notice-details">
+          <summary>対象の銀行アプリ例・公式出典を見る（${BANK_APP_NOTICE.asOf}時点）</summary>
+          <ul class="bank-notice-examples">${examplesHtml}</ul>
+          <p class="bank-notice-meta">※対応OSはアプリや更新状況により変更される場合があります。最新の条件は各公式ページをご確認ください。</p>
+        </details>
+      </div>
+    `;
+  }
+
   function buildDiagnosisInnerHtml(d) {
     let headline = "";
     let cta = "";
@@ -1453,6 +1645,7 @@
       cta = `<a href="#rankingSection" class="cta-jump">▶ 今買うならどれ？現行スマホのコスパランキングを見る</a>`;
     }
 
+    const bankNoticeHtml = buildBankAppNoticeHtml(d);
     const remain = estimateRemainingSupport(d);
     const remainHtml = `
       <div class="remain-box">
@@ -1469,6 +1662,7 @@
     return `
       <div class="result-title">${headline}</div>
       <p style="margin:0 0 8px; font-size:0.92rem;">${d.note}</p>
+      ${bankNoticeHtml}
       ${remainHtml}
       <div class="result-grid">
         <div><strong>現在のOS：</strong>${d.currentOS}</div>

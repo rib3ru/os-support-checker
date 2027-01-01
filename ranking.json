@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-23",
+  "updatedAt": "2027-01-01",
   "latestOS": {
     "android": {
       "version": "Android 17 QPR2",
@@ -16,7 +16,7 @@
     { "name": "Google Pixel 10a", "maker": "Google", "updateCount": 7, "updates": "7年間（保証）", "fold": false, "variants": { "128GB": 92800, "256GB": 107800 } },
     { "name": "Nothing Phone (3a) Lite", "maker": "Nothing", "updateCount": 3, "updates": "3年間（保証）", "fold": false, "variants": { "128GB": 42800 } },
     { "name": "REDMI Note 15 Pro 5G", "maker": "Xiaomi", "updateCount": 4, "updates": "最大4回（保証）", "fold": false, "variants": { "256GB": 67980 } },
-    { "name": "Google Pixel 11", "maker": "Google", "updateCount": 7, "updates": "7年間（保証）", "fold": false, "variants": { "256GB": 136800, "512GB": 156800 } },
+    { "name": "Google Pixel 11", "maker": "Google", "updateCount": 7, "updates": "7年間（保証）", "fold": false, "variants": { "256GB": 159800, "512GB": 194800 } },
     { "name": "motorola edge 60", "maker": "Motorola", "updateCount": 3, "updates": "最大3回（保証）", "fold": false, "variants": { "256GB": 59800 } },
     { "name": "iPhone 17e", "maker": "Apple", "updateCount": 7, "updates": "7回（最新実績）", "fold": false, "variants": { "256GB": 124800, "512GB": 159800 } },
     { "name": "Nothing Phone (4a)", "maker": "Nothing", "updateCount": 3, "updates": "3年間（保証）", "fold": false, "variants": { "128GB": 58800, "256GB": 64800 } },
@@ -25,7 +25,7 @@
     { "name": "iPhone 17", "maker": "Apple", "updateCount": 7, "updates": "7回（最新実績）", "fold": false, "variants": { "256GB": 159800, "512GB": 194800 } },
     { "name": "Galaxy S26+", "maker": "Samsung", "updateCount": 7, "updates": "最大7世代（保証）", "fold": false, "variants": { "256GB": 192130, "512GB": 219100 } },
     { "name": "AQUOS wish6", "maker": "SHARP", "updateCount": 2, "updates": "最大2回（保証）", "fold": false, "variants": { "128GB": 49940 } },
-    { "name": "Google Pixel 11 Pro", "maker": "Google", "updateCount": 7, "updates": "7年間（保証）", "fold": false, "variants": { "256GB": 174800, "512GB": 194800, "1TB": 234800 } },
+    { "name": "Google Pixel 11 Pro", "maker": "Google", "updateCount": 7, "updates": "7年間（保証）", "fold": false, "variants": { "256GB": 198800, "512GB": 233800, "1TB": 303800 } },
     { "name": "AQUOS sense11", "maker": "SHARP", "updateCount": 4, "updates": "最大4回（保証）", "fold": false, "variants": { "128GB": 94600, "256GB": 119900 } },
     { "name": "motorola signature", "maker": "Motorola", "updateCount": 7, "updates": "最大7回（保証）", "fold": false, "variants": { "256GB": 179800 } },
     { "name": "Xperia 10 VIII", "maker": "Sony", "updateCount": 4, "updates": "最大4回（保証）", "fold": false, "variants": { "128GB": 99000 } },
@@ -35,7 +35,7 @@
     { "name": "Galaxy Z Flip8", "maker": "Samsung", "updateCount": 7, "updates": "最大7世代（保証）", "fold": true, "variants": { "256GB": 192680, "512GB": 222680 } },
     { "name": "motorola edge 60 pro", "maker": "Motorola", "updateCount": 3, "updates": "最大3回（保証）", "fold": false, "variants": { "256GB": 84800 } },
     { "name": "arrows Alpha", "maker": "FCNT", "updateCount": 3, "updates": "最大3回（保証）", "fold": false, "variants": { "512GB": 88000 } },
-    { "name": "Google Pixel 11 Pro XL", "maker": "Google", "updateCount": 7, "updates": "7年間（保証）", "fold": false, "variants": { "256GB": 207800, "512GB": 227800, "1TB": 267800 } },
+    { "name": "Google Pixel 11 Pro XL", "maker": "Google", "updateCount": 7, "updates": "7年間（保証）", "fold": false, "variants": { "256GB": 213800, "512GB": 248800, "1TB": 318800 } },
     { "name": "iPhone 18 Pro", "maker": "Apple", "updateCount": 7, "updates": "7回（最新実績）", "fold": false, "variants": { "256GB": 219800, "512GB": 254800, "1TB": 324800, "2TB": 429800 } },
     { "name": "arrows Alpha2", "maker": "FCNT", "updateCount": 3, "updates": "最大3回（保証）", "fold": false, "variants": { "256GB": 94900, "512GB": 118800 } },
     { "name": "motorola razr 60", "maker": "Motorola", "updateCount": 3, "updates": "最大3回（保証）", "fold": true, "variants": { "256GB": 99800 } },
@@ -46,7 +46,7 @@
     { "name": "Galaxy Z Fold8", "maker": "Samsung", "updateCount": 7, "updates": "最大7世代（保証）", "fold": true, "variants": { "256GB": 269880, "512GB": 299880, "1TB": 359880 } },
     { "name": "moto g37j", "maker": "Motorola", "updateCount": 1, "updates": "最大1回（保証）", "fold": false, "variants": { "128GB": 38800 } },
     { "name": "OPPO Find X9", "maker": "OPPO", "updateCount": 4, "updates": "4回（最新実績）", "fold": false, "variants": { "512GB": 159800 } },
-    { "name": "Google Pixel 11 Pro Fold", "maker": "Google", "updateCount": 7, "updates": "7年間（保証）", "fold": true, "variants": { "256GB": 279900, "512GB": 299900 } },
+    { "name": "Google Pixel 11 Pro Fold", "maker": "Google", "updateCount": 7, "updates": "7年間（保証）", "fold": true, "variants": { "256GB": 296800, "512GB": 331800 } },
     { "name": "Galaxy Z Fold8 Ultra", "maker": "Samsung", "updateCount": 7, "updates": "最大7世代（保証）", "fold": true, "variants": { "256GB": 296780, "512GB": 326780, "1TB": 386780 } },
     { "name": "OPPO Reno16 5G", "maker": "OPPO", "updateCount": 2, "updates": "2回（最新実績）", "fold": false, "variants": { "256GB": 89800 } },
     { "name": "OPPO Find X10", "maker": "OPPO", "updateCount": 4, "updates": "4回（最新実績）", "fold": false, "variants": { "256GB": 179800, "512GB": 199800 } },

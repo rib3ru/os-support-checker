@@ -1429,7 +1429,7 @@
   }
 
   function getReferenceYearDecimal() {
-    const m = (DATA_UPDATED_AT || "2026-12-23").match(/^(\d{4})-(\d{1,2})/);
+    const m = (DATA_UPDATED_AT || "2027-01-01").match(/^(\d{4})-(\d{1,2})/);
     if (!m) return 2026.95;
     return Number(m[1]) + (Number(m[2]) - 0.5) / 12;
   }
